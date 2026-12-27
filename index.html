@@ -1,700 +1,197 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Mi Almacén - Nube, Puntos, Escáner y Caja</title>
-  <script src="https://unpkg.com" type="text/javascript"></script>
-  <script src="https://jsdelivr.net"></script>
-  <style>
-    :root { --primary: #16a34a; --dark: #1e293b; --bg: #f1f5f9; --card: #ffffff; }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--dark); padding-bottom: 40px; }
-    header { background: var(--primary); color: white; padding: 15px; text-align: center; position: sticky; top: 0; z-index: 10; box-shadow: 0 2px 6px rgba(0,0,0,0.15); }
-    header h1 { margin: 0; font-size: 1.3rem; }
-    #estadoNube { font-size: 0.78rem; opacity: 0.9; margin-top: 3px; }
-    nav { display: flex; background: var(--dark); overflow-x: auto; }
-    nav button { flex: 1; padding: 12px 4px; border: none; background: none; color: #cbd5e1; font-weight: 600; cursor: pointer; font-size: 0.85rem; white-space: nowrap; }
-    nav button.active { color: white; border-bottom: 3px solid var(--primary); background: #334155; }
-    .container { max-width: 600px; margin: 15px auto; padding: 0 12px; }
-    .section { display: none; }
-    .section.active { display: block; }
-    .card { background: var(--card); border-radius: 10px; padding: 15px; margin-bottom: 15px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
-    h2 { margin-top: 0; font-size: 1.1rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; }
-    input, select, button.btn { width: 100%; padding: 10px; margin-top: 6px; margin-bottom: 10px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 1rem; }
-    button.btn { background: var(--primary); color: white; border: none; font-weight: bold; cursor: pointer; }
-    button.btn:active { opacity: 0.9; }
-    button.btn-sec { background: #3b82f6; }
-    button.btn-scan { background: #0f172a; display: flex; align-items: center; justify-content: center; gap: 6px; }
-    button.btn-wa { background: #25d366; }
-    button.btn-del { background: #ef4444; width: auto; padding: 5px 10px; margin: 0; font-size: 0.85rem; }
-    .row { display: flex; gap: 8px; align-items: center; }
-    .item-list { list-style: none; padding: 0; margin: 0; }
-    .item-list li { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #f1f5f9; }
-    .badge { background: #dcfce7; color: #166534; padding: 3px 8px; border-radius: 12px; font-size: 0.8rem; font-weight: bold; }
-    .code-tag { font-family: monospace; background: #e2e8f0; padding: 2px 6px; border-radius: 4px; font-size: 0.8rem; }
-
-    .caja-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
-    .caja-stat { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; text-align: center; }
-    .caja-stat.total { grid-column: span 2; background: #dcfce7; border-color: #86efac; }
-    .caja-stat span { display: block; font-size: 0.82rem; color: #475569; font-weight: 600; }
-    .caja-stat strong { display: block; font-size: 1.4rem; color: #0f172a; margin-top: 4px; }
-    .caja-stat.total strong { font-size: 1.8rem; color: #166534; }
-
-    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 50; align-items: center; justify-content: center; padding: 15px; }
-    .modal-box { background: #fff; width: 100%; max-width: 360px; padding: 20px; border-radius: 10px; max-height: 90vh; overflow-y: auto; }
-    #reader { width: 100%; border-radius: 8px; overflow: hidden; margin-bottom: 10px; }
-    pre#ticketTexto { font-family: 'Courier New', monospace; font-size: 0.82rem; white-space: pre-wrap; background: #fefce8; padding: 12px; border: 1px dashed #94a3b8; border-radius: 4px; color: #000; }
-    @media print {
-      body * { visibility: hidden; }
-      #ticketTexto, #ticketTexto * { visibility: visible; }
-      #ticketTexto { position: fixed; left: 0; top: 0; width: 58mm; border: none; background: #fff; padding: 0; margin: 0; }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Panadería Luján</title>
+<style>
+:root{--cel:#74ACDF;--cel2:#4a89c4;--azu:#102542;--dor:#F6B40E;--bla:#fff;--txt:#1e293b;--mut:#64748b}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
+body{min-height:100vh;background:repeating-linear-gradient(90deg,var(--cel) 0 45px,var(--bla) 45px 90px);color:var(--txt);padding-bottom:85px}
+header{background:var(--azu);color:#fff;padding:14px 16px;border-bottom:4px solid var(--dor);position:sticky;top:0;z-index:90;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+.hdr{max-width:900px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.brand{display:flex;align-items:center;gap:10px}
+.sol{width:40px;height:40px;border-radius:50%;background:var(--dor);border:2px solid #fff;display:grid;place-items:center;font-size:20px;flex-shrink:0}
+.brand h1{font-size:1.25rem;font-weight:800}.brand p{font-size:.78rem;color:#cbd5e1}
+.btn-lock{background:rgba(255,255,255,.12);border:1.5px solid var(--dor);color:#fff;padding:8px 12px;border-radius:10px;font-weight:700;font-size:.82rem;cursor:pointer}
+.wrap{max-width:900px;margin:16px auto;padding:0 12px}
+.box{background:#fff;border:2px solid var(--azu);border-radius:16px;padding:12px;box-shadow:0 6px 18px rgba(16,37,66,.16);margin-bottom:16px}
+.inp{width:100%;padding:10px 12px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:.95rem;margin-bottom:10px}
+.cats{display:flex;gap:7px;overflow-x:auto;padding-bottom:2px}
+.cat{background:#f1f5f9;border:1.5px solid #cbd5e1;color:var(--azu);padding:6px 13px;border-radius:99px;font-size:.83rem;font-weight:700;white-space:nowrap;cursor:pointer}
+.cat.act{background:var(--azu);color:#fff;border-color:var(--dor)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.card{background:#fff;border:2px solid var(--azu);border-radius:16px;box-shadow:0 6px 15px rgba(16,37,66,.15);display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.ctop{padding:13px}
+.tags{display:flex;justify-content:space-between;gap:6px;margin-bottom:6px}
+.tcat{font-size:.7rem;font-weight:800;text-transform:uppercase;background:#e0f2fe;color:#0369a1;padding:3px 8px;border-radius:6px}
+.tuni{font-size:.73rem;font-weight:700;background:#f1f5f9;color:var(--mut);padding:3px 8px;border-radius:6px}
+.card h3{font-size:1.08rem;color:var(--azu);margin-bottom:4px}
+.card p{font-size:.85rem;color:var(--mut);line-height:1.35}
+.cbot{background:#f8fafc;padding:10px 13px;border-top:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center}
+.prc{font-size:1.2rem;font-weight:900;color:var(--azu)}
+.badd{background:var(--cel2);color:#fff;border:none;padding:8px 14px;border-radius:10px;font-weight:700;cursor:pointer}
+.out{opacity:.65}.no-stk{background:#fee2e2;color:#dc2626;font-size:.78rem;font-weight:800;padding:4px 8px;border-radius:6px}
+.cbar{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);width:calc(100% - 24px);max-width:560px;background:var(--azu);color:#fff;border:2px solid var(--dor);border-radius:14px;padding:11px 14px;display:none;justify-content:space-between;align-items:center;z-index:120;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.cbar.show{display:flex}
+.bwsp{background:#25D366;color:#052e16;border:none;padding:9px 14px;border-radius:9px;font-weight:800;cursor:pointer}
+.bg-mod{position:fixed;inset:0;background:rgba(16,37,66,.8);display:none;align-items:center;justify-content:center;padding:14px;z-index:200}
+.bg-mod.open{display:flex}
+.mod{background:#fff;width:100%;max-width:480px;max-height:88vh;overflow-y:auto;border-radius:16px;border:3px solid var(--dor);padding:18px}
+.mod h2{color:var(--azu);font-size:1.2rem;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+.xbtn{background:#e2e8f0;border:none;width:30px;height:30px;border-radius:50%;font-weight:900;cursor:pointer}
+.fg{margin-bottom:10px}.fg label{display:block;font-size:.8rem;font-weight:700;color:var(--azu);margin-bottom:3px}
+.bpri{width:100%;background:var(--azu);color:#fff;border:2px solid var(--dor);padding:10px;border-radius:10px;font-weight:800;cursor:pointer;margin-top:4px}
+.aitem{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #e2e8f0;font-size:.85rem;gap:6px}
+.aact button{padding:5px 7px;border:none;border-radius:6px;font-weight:700;font-size:.75rem;cursor:pointer;margin-left:3px}
+</style>
 </head>
 <body>
-
 <header>
-  <h1 id="headerNombreNegocio">🏪 Mi Almacén</h1>
-  <div id="estadoNube">⏳ Conectando con Supabase...</div>
+  <div class="hdr">
+    <div class="brand">
+      <div class="sol">☀️</div>
+      <div><h1>Panadería Luján</h1><p>Panificados frescos, facturas y almacén</p></div>
+    </div>
+    <button class="btn-lock" onclick="openLogin()">🔒 Soy Dueño</button>
+  </div>
 </header>
-
-<nav>
-  <button class="active" onclick="cambiarTab('vender', this)">🛒 Vender</button>
-  <button onclick="cambiarTab('caja', this)">📊 Caja</button>
-  <button onclick="cambiarTab('stock', this)">📦 Stock</button>
-  <button onclick="cambiarTab('clientes', this)">⭐ Puntos</button>
-  <button onclick="cambiarTab('config', this)">⚙️ Ajustes</button>
-</nav>
-
-<div class="container">
-
-  <!-- SECCIÓN VENDER -->
-  <div id="vender" class="section active">
-    <div class="card">
-      <h2>1. Cliente (Opcional)</h2>
-      <select id="selectClienteVenta">
-        <option value="">Consumidor Final (Sin puntos)</option>
-      </select>
-    </div>
-
-    <div class="card">
-      <h2>2. Agregar Productos al Ticket</h2>
-      <button class="btn btn-scan" onclick="abrirEscaner('venta')">📷 Escanear Código de Barras</button>
-      
-      <div class="row">
-        <select id="selectProductoVenta" style="flex:2"></select>
-        <input type="number" id="cantVenta" value="1" min="1" style="flex:1" placeholder="Cant.">
-      </div>
-      <button class="btn btn-sec" onclick="agregarAlCarritoManual()">+ Agregar Manualmente</button>
-
-      <ul class="item-list" id="listaCarrito"></ul>
-      <h3 style="text-align:right; margin: 12px 0;">Total: $<span id="totalCarrito">0</span></h3>
-      
-      <select id="metodoPago">
-        <option value="Efectivo">Pago en Efectivo</option>
-        <option value="Transferencia">Transferencia</option>
-      </select>
-
-      <button class="btn" id="btnCobrar" onclick="finalizarVenta()">✅ Cobrar y Emitir Comprobante</button>
-    </div>
+<div class="wrap">
+  <div class="box">
+    <input id="q" class="inp" type="search" placeholder="Buscar pan, facturas, tortas, bebidas..." oninput="draw()">
+    <div id="cats" class="cats"></div>
   </div>
-
-  <!-- SECCIÓN REPORTE DE CAJA DIARIO -->
-  <div id="caja" class="section">
-    <div class="card">
-      <h2>Reporte de Caja Diario</h2>
-      <label>Seleccionar fecha:</label>
-      <input type="date" id="filtroFechaCaja" onchange="renderizarCaja()">
-
-      <div class="caja-grid">
-        <div class="caja-stat total">
-          <span>TOTAL VENDIDO EN EL DÍA</span>
-          <strong>$<span id="cajaTotalDia">0</span></strong>
-        </div>
-        <div class="caja-stat">
-          <span>💵 Efectivo</span>
-          <strong>$<span id="cajaEfectivo">0</span></strong>
-        </div>
-        <div class="caja-stat">
-          <span>📱 Transferencia</span>
-          <strong>$<span id="cajaTransferencia">0</span></strong>
-        </div>
-      </div>
-
-      <p style="text-align:center; margin: 5px 0 12px; color:#475569; font-size:0.9rem;">
-        Cantidad de ventas realizadas: <b id="cajaCantVentas">0</b>
-      </p>
-
-      <button class="btn btn-sec" onclick="generarReporteCierre()">🧾 Emitir Ticket de Cierre de Caja</button>
-    </div>
-
-    <div class="card">
-      <h2>Detalle de Ventas del Día</h2>
-      <ul class="item-list" id="listaVentasDia"></ul>
-    </div>
-  </div>
-
-  <!-- SECCIÓN STOCK -->
-  <div id="stock" class="section">
-    <div class="card">
-      <h2>Cargar o Actualizar Producto</h2>
-      <div class="row">
-        <input type="text" id="prodCodigo" placeholder="Código de barras (opcional)" style="flex:2">
-        <button class="btn btn-scan" style="flex:1; margin-top:6px; margin-bottom:10px;" onclick="abrirEscaner('stock')">📷 Escanear</button>
-      </div>
-      <input type="text" id="prodNombre" placeholder="Nombre (ej. Gaseosa 2.25L)">
-      <div class="row">
-        <input type="number" id="prodPrecio" placeholder="Precio ($)">
-        <input type="number" id="prodStock" placeholder="Cantidad / Stock">
-      </div>
-      <button class="btn" onclick="guardarProducto()">💾 Guardar / Actualizar Producto</button>
-      <small style="color:#64748b; display:block;">Tip: Si escaneas un código ya guardado, se cargan sus datos para actualizar precio o stock.</small>
-    </div>
-
-    <div class="card">
-      <h2>Inventario Actual</h2>
-      <input type="text" id="buscarStock" placeholder="🔍 Buscar por nombre o código..." oninput="renderizarStock()">
-      <ul class="item-list" id="listaStock"></ul>
-    </div>
-  </div>
-
-  <!-- SECCIÓN CLIENTES Y PUNTOS -->
-  <div id="clientes" class="section">
-    <div class="card">
-      <h2>Registrar Cliente Nuevo</h2>
-      <input type="text" id="cliNombre" placeholder="Nombre y Apellido">
-      <input type="tel" id="cliTel" placeholder="Teléfono (ej. 3815551234)">
-      <button class="btn" onclick="guardarCliente()">Registrar Cliente (+5 pts bienvenida)</button>
-    </div>
-    <div class="card">
-      <h2>Clientes y Puntos Acumulados</h2>
-      <ul class="item-list" id="listaClientes"></ul>
-    </div>
-  </div>
-
-  <!-- SECCIÓN AJUSTES -->
-  <div id="config" class="section">
-    <div class="card">
-      <h2>Configuración del Negocio y Puntos</h2>
-      <label>Nombre de tu negocio:</label>
-      <input type="text" id="cfgNombre" value="MI ALMACÉN">
-      <label>¿Cada cuántos pesos ($) suma 1 punto?</label>
-      <input type="number" id="cfgPesosPunto" value="1000">
-      <button class="btn" onclick="guardarConfig()">Guardar Configuración</button>
-      <button class="btn btn-sec" onclick="cargarDesdeNube()">🔄 Sincronizar Datos de la Nube</button>
-    </div>
-  </div>
-
+  <div id="grid" class="grid"></div>
 </div>
-
-<!-- MODAL ESCÁNER -->
-<div id="modalEscaner" class="modal">
-  <div class="modal-box">
-    <h2 style="text-align:center;">Apunta al código de barras</h2>
-    <div id="reader"></div>
-    <button class="btn" style="background:#ef4444;" onclick="cerrarEscaner()">Cancelar / Cerrar Cámara</button>
+<div id="cbar" class="cbar">
+  <div><strong id="ccnt">0 art.</strong><div id="ctot" style="font-size:.82rem;color:#cbd5e1">Total: $0</div></div>
+  <div style="display:flex;gap:8px">
+    <button onclick="cart=[];upCart()" style="background:transparent;border:1px solid #94a3b8;color:#fff;padding:8px 10px;border-radius:9px;cursor:pointer">Vaciar</button>
+    <button class="bwsp" onclick="sendWsp()">Pedir por WhatsApp</button>
   </div>
 </div>
 
-<!-- MODAL COMPROBANTE / CIERRE -->
-<div id="modalTicket" class="modal">
-  <div class="modal-box">
-    <h2 id="tituloModalTicket" style="text-align:center;">Comprobante Emitido</h2>
-    <pre id="ticketTexto"></pre>
-    <button class="btn btn-wa" onclick="enviarTicketWhatsApp()">📲 Enviar por WhatsApp</button>
-    <button class="btn btn-sec" onclick="window.print()">🖨️ Imprimir Ticket (58mm)</button>
-    <button class="btn" style="background:#64748b;" onclick="cerrarTicket()">Cerrar</button>
+<div id="mLogin" class="bg-mod">
+  <div class="mod">
+    <h2>Acceso Dueño <button class="xbtn" onclick="closeM()">✕</button></h2>
+    <p style="font-size:.85rem;color:var(--mut);margin-bottom:10px">Ingresá tu código PIN (por defecto: <b>2026</b>).</p>
+    <input id="pinIn" class="inp" type="password" inputmode="numeric" placeholder="Código PIN">
+    <p id="pinErr" style="color:#dc2626;font-size:.82rem;display:none;margin-bottom:8px">Código incorrecto.</p>
+    <button class="bpri" onclick="chkPin()">Ingresar</button>
+  </div>
+</div>
+
+<div id="mAdmin" class="bg-mod">
+  <div class="mod">
+    <h2>Panel Panadería Luján <button class="xbtn" onclick="closeM()">✕</button></h2>
+    <form id="fProd" onsubmit="saveProd(event)">
+      <input type="hidden" id="eid">
+      <div class="fg"><label>Nombre del artículo *</label><input id="pNom" class="inp" required placeholder="Ej: Facturas surtidas"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div class="fg"><label>Categoría *</label>
+          <select id="pCat" class="inp">
+            <option>Panificados</option><option>Facturas</option><option>Tortas y Dulces</option>
+            <option>Sándwiches</option><option>Bebidas</option><option>Almacén</option>
+          </select>
+        </div>
+        <div class="fg"><label>Presentación *</label><input id="pUni" class="inp" required placeholder="Ej: x Kg / x Docena"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div class="fg"><label>Precio ($) *</label><input id="pPrc" class="inp" type="number" required placeholder="2500"></div>
+        <div class="fg"><label>Emoji (opcional)</label><input id="pEmo" class="inp" placeholder="🥐"></div>
+      </div>
+      <div class="fg"><label>Descripción detallada *</label><input id="pDes" class="inp" required placeholder="Detalle del producto, ingredientes, peso..."></div>
+      <button id="bSub" class="bpri" type="submit">+ Guardar Artículo</button>
+    </form>
+    <div style="margin-top:14px;padding-top:12px;border-top:2px solid #e2e8f0">
+      <strong style="font-size:.9rem;color:var(--azu)">⚙️ Ajustes del Dueño</strong>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
+        <div class="fg"><label>WhatsApp (con 549)</label><input id="cWsp" class="inp" placeholder="549381..."></div>
+        <div class="fg"><label>Código PIN</label><input id="cPin" class="inp" placeholder="2026"></div>
+      </div>
+      <button type="button" onclick="saveCfg()" style="width:100%;padding:8px;border-radius:9px;border:1.5px solid var(--azu);background:#f1f5f9;font-weight:700;cursor:pointer">Guardar Ajustes</button>
+    </div>
+    <div style="margin-top:14px;padding-top:12px;border-top:2px solid #e2e8f0">
+      <strong style="font-size:.9rem;color:var(--azu)">📦 Artículos (<span id="acnt">0</span>)</strong>
+      <div id="alist"></div>
+    </div>
   </div>
 </div>
 
 <script>
-  // CREDENCIALES DE TU SUPABASE
-  const SUPABASE_URL = 'https://supabase.co';
-  const SUPABASE_KEY = 'sb_publishable_Q8UboD5KuXew5ufmqCC68w_rCnOUn0f';
-  const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-  let productos = [];
-  let clientes = [];
-  let ventas = [];
-  let config = JSON.parse(localStorage.getItem('alm_config')) || { nombre: 'MI ALMACÉN', pesosPorPunto: 1000 };
-  let carrito = [];
-  let ultimoTelefonoCliente = '';
-  let html5QrCode = null;
-  let modoEscaner = 'venta';
-
-  function obtenerFechaLocalISO(dateObj = new Date()) {
-    const anio = dateObj.getFullYear();
-    const mes = String(dateObj.getMonth() + 1).padStart(2, '0');
-    const dia = String(dateObj.getDate()).padStart(2, '0');
-    return `${anio}-${mes}-${dia}`;
-  }
-
-  // --- SINCRONIZACIÓN CON SUPABASE ---
-  async function cargarDesdeNube() {
-    const estado = document.getElementById('estadoNube');
-    estado.innerText = '⏳ Sincronizando con Supabase...';
-    try {
-      const [resProd, resCli, resVentas] = await Promise.all([
-        db.from('productos').select('*').order('nombre', { ascending: true }),
-        db.from('clientes').select('*').order('nombre', { ascending: true }),
-        db.from('ventas').select('*').order('id', { ascending: false })
-      ]);
-
-      if (resProd.error) throw resProd.error;
-      if (resCli.error) throw resCli.error;
-      if (resVentas.error) throw resVentas.error;
-
-      productos = resProd.data || [];
-      clientes = resCli.data || [];
-      ventas = resVentas.data || [];
-
-      estado.innerText = '🟢 Conectado en la nube (Supabase)';
-      renderizarTodo();
-    } catch (err) {
-      console.error(err);
-      estado.innerText = '🔴 Error de conexión (¿Ejecutaste el SQL en Supabase?)';
-    }
-  }
-
-  function cambiarTab(id, btn) {
-    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
-    document.getElementById(id).classList.add('active');
-    btn.classList.add('active');
-    renderizarTodo();
-  }
-
-  // --- ESCÁNER DE CÓDIGO DE BARRAS ---
-  function abrirEscaner(modo) {
-    modoEscaner = modo;
-    document.getElementById('modalEscaner').style.display = 'flex';
-    html5QrCode = new Html5Qrcode("reader");
-    html5QrCode.start(
-      { facingMode: "environment" },
-      { fps: 10, qrbox: { width: 250, height: 150 } },
-      (codigoLeido) => {
-        cerrarEscaner();
-        procesarCodigoEscaneado(codigoLeido.trim());
-      },
-      () => {}
-    ).catch(() => {
-      alert("No se pudo abrir la cámara. Verifica los permisos o abre la página desde HTTPS.");
-      cerrarEscaner();
-    });
-  }
-
-  function cerrarEscaner() {
-    document.getElementById('modalEscaner').style.display = 'none';
-    if (html5QrCode) {
-      html5QrCode.stop().then(() => html5QrCode.clear()).catch(() => {});
-      html5QrCode = null;
-    }
-  }
-
-  function procesarCodigoEscaneado(codigo) {
-    const prodExistente = productos.find(p => p.codigo === codigo);
-
-    if (modoEscaner === 'venta') {
-      if (prodExistente) {
-        agregarProductoAlCarrito(prodExistente, 1);
-      } else {
-        if (confirm(`El código ${codigo} no está cargado. ¿Quieres ir a Stock para registrarlo ahora?`)) {
-          cambiarTab('stock', document.querySelectorAll('nav button')[2]);
-          document.getElementById('prodCodigo').value = codigo;
-          document.getElementById('prodNombre').focus();
-        }
-      }
-    } else if (modoEscaner === 'stock') {
-      document.getElementById('prodCodigo').value = codigo;
-      if (prodExistente) {
-        document.getElementById('prodNombre').value = prodExistente.nombre;
-        document.getElementById('prodPrecio').value = prodExistente.precio;
-        document.getElementById('prodStock').value = prodExistente.stock;
-        alert(`Producto encontrado: "${prodExistente.nombre}". Modifica precio o stock y guarda.`);
-      } else {
-        document.getElementById('prodNombre').value = '';
-        document.getElementById('prodPrecio').value = '';
-        document.getElementById('prodStock').value = '';
-        document.getElementById('prodNombre').focus();
-      }
-    }
-  }
-
-  // --- GESTIÓN DE PRODUCTOS EN SUPABASE ---
-  async function guardarProducto() {
-    const codigo = document.getElementById('prodCodigo').value.trim();
-    const nombre = document.getElementById('prodNombre').value.trim();
-    const precio = parseFloat(document.getElementById('prodPrecio').value);
-    const stock = parseInt(document.getElementById('prodStock').value) || 0;
-
-    if (!nombre || isNaN(precio)) return alert('Completa al menos nombre y precio');
-
-    let existente = codigo ? productos.find(p => p.codigo === codigo) : productos.find(p => p.nombre.toLowerCase() === nombre.toLowerCase());
-
-    if (existente) {
-      const { error } = await db.from('productos').update({
-        codigo: codigo || existente.codigo,
-        nombre,
-        precio,
-        stock
-      }).eq('id', existente.id);
-
-      if (error) return alert('Error al actualizar: ' + error.message);
-      alert('Producto actualizado en la nube');
-    } else {
-      const { error } = await db.from('productos').insert([{ codigo, nombre, precio, stock }]);
-      if (error) return alert('Error al guardar: ' + error.message);
-      alert('Producto nuevo guardado en la nube');
-    }
-
-    document.getElementById('prodCodigo').value = '';
-    document.getElementById('prodNombre').value = '';
-    document.getElementById('prodPrecio').value = '';
-    document.getElementById('prodStock').value = '';
-    await cargarDesdeNube();
-  }
-
-  function editarDesdeLista(id) {
-    const p = productos.find(prod => prod.id === id);
-    if (!p) return;
-    document.getElementById('prodCodigo').value = p.codigo || '';
-    document.getElementById('prodNombre').value = p.nombre;
-    document.getElementById('prodPrecio').value = p.precio;
-    document.getElementById('prodStock').value = p.stock;
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-
-  async function eliminarProducto(id) {
-    if (!confirm('¿Eliminar este producto de la base de datos?')) return;
-    const { error } = await db.from('productos').delete().eq('id', id);
-    if (error) return alert('Error al borrar: ' + error.message);
-    await cargarDesdeNube();
-  }
-
-  // --- GESTIÓN DE CLIENTES Y PUNTOS EN SUPABASE ---
-  async function guardarCliente() {
-    const nombre = document.getElementById('cliNombre').value.trim();
-    const tel = document.getElementById('cliTel').value.trim();
-    if (!nombre) return alert('Ingresa el nombre del cliente');
-
-    const { error } = await db.from('clientes').insert([{ nombre, tel, puntos: 5 }]);
-    if (error) return alert('Error al registrar cliente: ' + error.message);
-
-    document.getElementById('cliNombre').value = '';
-    document.getElementById('cliTel').value = '';
-    await cargarDesdeNube();
-  }
-
-  async function canjearPuntos(id) {
-    const cant = parseInt(prompt('¿Cuántos puntos deseas descontar por el premio/beneficio?'));
-    if (isNaN(cant) || cant <= 0) return;
-    const cli = clientes.find(c => c.id === id);
-    if (!cli || cli.puntos < cant) return alert('El cliente no tiene suficientes puntos.');
-
-    const nuevoSaldo = cli.puntos - cant;
-    const { error } = await db.from('clientes').update({ puntos: nuevoSaldo }).eq('id', id);
-    if (error) return alert('Error al canjear: ' + error.message);
-
-    alert(`Canje realizado. Saldo actual de ${cli.nombre}: ${nuevoSaldo} pts.`);
-    await cargarDesdeNube();
-  }
-
-  // --- CARRITO Y VENTA ---
-  function agregarAlCarritoManual() {
-    const prodId = parseInt(document.getElementById('selectProductoVenta').value);
-    const cant = parseInt(document.getElementById('cantVenta').value) || 1;
-    const prod = productos.find(p => p.id === prodId);
-    if (prod) {
-      agregarProductoAlCarrito(prod, cant);
-      document.getElementById('cantVenta').value = 1;
-    }
-  }
-
-  function agregarProductoAlCarrito(prod, cant) {
-    const existente = carrito.find(item => item.id === prod.id);
-    const cantTotal = (existente ? existente.cant : 0) + cant;
-    if (prod.stock < cantTotal) return alert(`Stock insuficiente de ${prod.nombre} (Disponible: ${prod.stock})`);
-
-    if (existente) {
-      existente.cant += cant;
-    } else {
-      carrito.push({ id: prod.id, nombre: prod.nombre, precio: Number(prod.precio), cant });
-    }
-    renderizarCarrito();
-  }
-
-  function quitarDelCarrito(index) {
-    carrito.splice(index, 1);
-    renderizarCarrito();
-  }
-
-  function renderizarCarrito() {
-    const ul = document.getElementById('listaCarrito');
-    ul.innerHTML = '';
-    let total = 0;
-    carrito.forEach((item, idx) => {
-      const sub = item.precio * item.cant;
-      total += sub;
-      ul.innerHTML += `<li>
-        <span>${item.cant}x ${item.nombre} ($${item.precio})</span>
-        <span><b>$${sub}</b> <button class="btn btn-del" onclick="quitarDelCarrito(${idx})">X</button></span>
-      </li>`;
-    });
-    document.getElementById('totalCarrito').innerText = total.toLocaleString('es-AR');
-  }
-
-  async function finalizarVenta() {
-    if (carrito.length === 0) return alert('Agrega al menos un producto');
-    const btn = document.getElementById('btnCobrar');
-    btn.disabled = true;
-    btn.innerText = '⏳ Registrando venta...';
-
-    try {
-      const ahora = new Date();
-      const fechaISO = obtenerFechaLocalISO(ahora);
-      const fecha = ahora.toLocaleDateString('es-AR');
-      const hora = ahora.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-      const pago = document.getElementById('metodoPago').value;
-      const cliId = parseInt(document.getElementById('selectClienteVenta').value);
-      const cliente = clientes.find(c => c.id === cliId);
-
-      let total = 0;
-      let lineasProductos = '';
-
-      for (const item of carrito) {
-        const sub = item.precio * item.cant;
-        total += sub;
-        lineasProductos += `${item.cant}x ${item.nombre}\n   $${item.precio} c/u  ->  $${sub}\n`;
-        const prodDB = productos.find(p => p.id === item.id);
-        if (prodDB) {
-          await db.from('productos').update({ stock: prodDB.stock - item.cant }).eq('id', item.id);
-        }
-      }
-
-      let bloquePuntos = '';
-      ultimoTelefonoCliente = '';
-
-      if (cliente) {
-        const puntosGanados = Math.floor(total / config.pesosPorPunto);
-        const nuevoSaldo = cliente.puntos + puntosGanados;
-        await db.from('clientes').update({ puntos: nuevoSaldo }).eq('id', cliente.id);
-        ultimoTelefonoCliente = cliente.tel || '';
-        bloquePuntos = `--------------------------------
-★ PROGRAMA DE PUNTOS ★
-Cliente: ${cliente.nombre}
-Puntos sumados hoy: +${puntosGanados} pts
-Saldo acumulado:     ${nuevoSaldo} pts\n`;
-      }
-
-      const nroStr = String((ventas.length > 0 ? ventas[0].id + 1 : 1)).padStart(4, '0');
-
-      const { error } = await db.from('ventas').insert([{
-        nro_ticket: nroStr,
-        fecha_iso: fechaISO,
-        fecha,
-        hora,
-        pago,
-        total,
-        cliente: cliente ? cliente.nombre : 'Consumidor Final',
-        items: carrito
-      }]);
-
-      if (error) throw error;
-
-      const ticket = `================================
-      ${config.nombre.toUpperCase()}
-   Comprobante de Compra (X)
-================================
-Fecha: ${fecha}
-Hora:  ${hora} hs
-Ticket N°: #${nroStr}
-Pago:  ${pago}
---------------------------------
-DETALLE DE COMPRA:
-${lineasProductos}--------------------------------
-TOTAL A PAGAR:     $${total.toLocaleString('es-AR')}
-${bloquePuntos}================================
-  ¡Gracias por su compra!
-  Documento no válido como factura
-================================`;
-
-      document.getElementById('tituloModalTicket').innerText = 'Comprobante Emitido';
-      document.getElementById('ticketTexto').innerText = ticket;
-      document.getElementById('modalTicket').style.display = 'flex';
-
-      carrito = [];
-      await cargarDesdeNube();
-    } catch (err) {
-      alert('Error al registrar venta: ' + err.message);
-    } finally {
-      btn.disabled = false;
-      btn.innerText = '✅ Cobrar y Emitir Comprobante';
-    }
-  }
-
-  // --- REPORTE DE CAJA DIARIO ---
-  function renderizarCaja() {
-    const inputFecha = document.getElementById('filtroFechaCaja');
-    if (!inputFecha.value) inputFecha.value = obtenerFechaLocalISO();
-    const fechaSel = inputFecha.value;
-
-    const ventasDia = ventas.filter(v => v.fecha_iso === fechaSel);
-    let totalDia = 0;
-    let totalEfectivo = 0;
-    let totalTransferencia = 0;
-
-    ventasDia.forEach(v => {
-      const monto = Number(v.total) || 0;
-      totalDia += monto;
-      if (v.pago === 'Efectivo') totalEfectivo += monto;
-      else totalTransferencia += monto;
-    });
-
-    document.getElementById('cajaTotalDia').innerText = totalDia.toLocaleString('es-AR');
-    document.getElementById('cajaEfectivo').innerText = totalEfectivo.toLocaleString('es-AR');
-    document.getElementById('cajaTransferencia').innerText = totalTransferencia.toLocaleString('es-AR');
-    document.getElementById('cajaCantVentas').innerText = ventasDia.length;
-
-    const ul = document.getElementById('listaVentasDia');
-    if (ventasDia.length === 0) {
-      ul.innerHTML = '<li style="color:#64748b; justify-content:center;">No hay ventas registradas en esta fecha.</li>';
-      return;
-    }
-
-    ul.innerHTML = ventasDia.map(v => {
-      const listaItems = Array.isArray(v.items) ? v.items : [];
-      const resumenItems = listaItems.map(i => `${i.cant}x ${i.nombre}`).join(', ');
-      return `<li>
-        <div style="padding-right:8px;">
-          <b>#${v.nro_ticket || v.id}</b> (${(v.hora || '').slice(0,5)} hs) - <span class="badge">${v.pago}</span>
-          <br><small style="color:#475569;">${resumenItems}</small>
-        </div>
-        <div style="text-align:right; white-space:nowrap;">
-          <b>$${Number(v.total).toLocaleString('es-AR')}</b>
-          <br><button class="btn btn-del" style="padding:2px 6px; font-size:0.75rem; margin-top:4px;" onclick="anularVenta(${v.id})">Anular</button>
-        </div>
-      </li>`;
-    }).join('');
-  }
-
-  async function anularVenta(id) {
-    if (!confirm('¿Anular esta venta de la nube y devolver el stock?')) return;
-    const venta = ventas.find(v => v.id === id);
-    if (!venta) return;
-
-    if (Array.isArray(venta.items)) {
-      for (const item of venta.items) {
-        const prodDB = productos.find(p => p.id === item.id);
-        if (prodDB) {
-          await db.from('productos').update({ stock: prodDB.stock + item.cant }).eq('id', item.id);
-        }
-      }
-    }
-    await db.from('ventas').delete().eq('id', id);
-    await cargarDesdeNube();
-  }
-
-  function generarReporteCierre() {
-    const fechaSel = document.getElementById('filtroFechaCaja').value || obtenerFechaLocalISO();
-    const [anio, mes, dia] = fechaSel.split('-');
-    const fechaFormateada = `${dia}/${mes}/${anio}`;
-    const ahora = new Date();
-    const horaActual = ahora.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
-
-    const totalDia = document.getElementById('cajaTotalDia').innerText;
-    const efectivo = document.getElementById('cajaEfectivo').innerText;
-    const transferencia = document.getElementById('cajaTransferencia').innerText;
-    const cant = document.getElementById('cajaCantVentas').innerText;
-
-    ultimoTelefonoCliente = '';
-    const reporte = `================================
-      ${config.nombre.toUpperCase()}
-     REPORTE DE CIERRE DE CAJA
-================================
-Fecha evaluada: ${fechaFormateada}
-Emitido a las:  ${horaActual} hs
-Operaciones:    ${cant} ventas
---------------------------------
-RESUMEN POR MEDIO DE PAGO:
-Efectivo:       $${efectivo}
-Transferencia:  $${transferencia}
---------------------------------
-TOTAL VENDIDO:  $${totalDia}
-================================`;
-
-    document.getElementById('tituloModalTicket').innerText = 'Cierre de Caja Diario';
-    document.getElementById('ticketTexto').innerText = reporte;
-    document.getElementById('modalTicket').style.display = 'flex';
-  }
-
-  function enviarTicketWhatsApp() {
-    const texto = encodeURIComponent(document.getElementById('ticketTexto').innerText);
-    const tel = ultimoTelefonoCliente.replace(/\D/g, '');
-    const url = tel ? `https://wa.me{tel}?text=${texto}` : `https://wa.me{texto}`;
-    window.open(url, '_blank');
-  }
-
-  function cerrarTicket() {
-    document.getElementById('modalTicket').style.display = 'none';
-  }
-
-  function guardarConfig() {
-    config.nombre = document.getElementById('cfgNombre').value || 'MI ALMACÉN';
-    config.pesosPorPunto = parseInt(document.getElementById('cfgPesosPunto').value) || 1000;
-    localStorage.setItem('alm_config', JSON.stringify(config));
-    renderizarTodo();
-    alert('Configuración guardada');
-  }
-
-  function renderizarStock() {
-    const filtro = (document.getElementById('buscarStock').value || '').toLowerCase();
-    const filtrados = productos.filter(p => 
-      p.nombre.toLowerCase().includes(filtro) || (p.codigo && p.codigo.includes(filtro))
-    );
-    document.getElementById('listaStock').innerHTML = filtrados.map(p => `
-      <li>
-        <div>
-          <b>${p.nombre}</b> ${p.codigo ? `<span class="code-tag">${p.codigo}</span>` : ''}
-          <br><small>Precio: $${p.precio} | Stock: ${p.stock}</small>
-        </div>
-        <div class="row">
-          <button class="btn btn-sec" style="width:auto; padding:5px 8px; margin:0; font-size:0.85rem;" onclick="editarDesdeLista(${p.id})">Editar</button>
-          <button class="btn btn-del" onclick="eliminarProducto(${p.id})">X</button>
-        </div>
-      </li>
-    `).join('');
-  }
-
-  function renderizarTodo() {
-    document.getElementById('headerNombreNegocio').innerText = '🏪 ' + config.nombre;
-    document.getElementById('cfgNombre').value = config.nombre;
-    document.getElementById('cfgPesosPunto').value = config.pesosPorPunto;
-
-    const selProd = document.getElementById('selectProductoVenta');
-    selProd.innerHTML = productos.length
-      ? productos.map(p => `<option value="${p.id}">${p.nombre} - $${p.precio} (Stock: ${p.stock})</option>`).join('')
-      : '<option value="">Sin productos cargados (Ve a Stock)</option>';
-
-    const selCli = document.getElementById('selectClienteVenta');
-    selCli.innerHTML = '<option value="">Consumidor Final (Sin puntos)</option>' + 
-      clientes.map(c => `<option value="${c.id}">${c.nombre} (${c.puntos} pts)</option>`).join('');
-
-    renderizarStock();
-    renderizarCaja();
-
-    document.getElementById('listaClientes').innerHTML = clientes.map(c => `
-      <li>
-        <div><b>${c.nombre}</b> <span class="badge">${c.puntos} pts</span><br><small>Tel: ${c.tel || 'Sin teléfono'}</small></div>
-        <button class="btn btn-sec" style="width:auto; padding:6px 10px; margin:0; font-size:0.85rem;" onclick="canjearPuntos(${c.id})">Canjear</button>
-      </li>
-    `).join('');
-
-    renderizarCarrito();
-  }
-
-  document.getElementById('filtroFechaCaja').value = obtenerFechaLocalISO();
-  cargarDesdeNube();
+const CATS=["Todos","Panificados","Facturas","Tortas y Dulces","Sándwiches","Bebidas","Almacén"];
+const INIT=[
+  {id:1,nom:"Pan Francés Crocante",cat:"Panificados",uni:"x Kg",prc:2200,emo:"🥖",des:"Horneado en el día, corteza dorada y miga tierna.",stk:true},
+  {id:2,nom:"Pan Miñón / Felipitos",cat:"Panificados",uni:"x Kg",prc:2400,emo:"🍞",des:"Ideales para acompañar las comidas o armar sanguchitos.",stk:true},
+  {id:3,nom:"Facturas Surtidas",cat:"Facturas",uni:"x Docena",prc:5500,emo:"🥐",des:"Medialunas de manteca y grasa, pastelera, dulce de leche y membrillo.",stk:true},
+  {id:4,nom:"Tortillas Tucumanas",cat:"Panificados",uni:"x Unidad",prc:500,emo:"🫓",des:"Clásicas tortillas finas o raspaditas recién salidas del horno.",stk:true},
+  {id:5,nom:"Pastaflora de Membrillo",cat:"Tortas y Dulces",uni:"Entera",prc:4800,emo:"🥧",des:"Masa frola casera con abundante dulce de membrillo artesanal.",stk:true},
+  {id:6,nom:"Sándwiches de Miga",cat:"Sándwiches",uni:"x Docena",prc:9500,emo:"🥪",des:"Triples de jamón y queso en pan de miga fresco y húmedo.",stk:true}
+];
+let prods=JSON.parse(localStorage.getItem("pl_p"))||INIT;
+let cfg=JSON.parse(localStorage.getItem("pl_c"))||{pin:"2026",wsp:""};
+let actCat="Todos",cart=[];
+const save=()=>localStorage.setItem("pl_p",JSON.stringify(prods));
+function drawCats(){document.getElementById("cats").innerHTML=CATS.map(c=>`<button class="cat ${c===actCat?"act":""}" onclick="setCat('${c}')">${c}</button>`).join("");}
+function setCat(c){actCat=c;drawCats();draw();}
+function draw(){
+  const q=document.getElementById("q").value.toLowerCase().trim();
+  const list=prods.filter(p=>(actCat==="Todos"||p.cat===actCat)&&(p.nom.toLowerCase().includes(q)||p.des.toLowerCase().includes(q)));
+  const g=document.getElementById("grid");
+  if(!list.length){g.innerHTML='<div class="box" style="grid-column:1/-1;text-align:center">No encontramos artículos.</div>';return;}
+  g.innerHTML=list.map(p=>`<div class="card ${p.stk?"":"out"}"><div class="ctop"><div class="tags"><span class="tcat">${p.cat}</span><span class="tuni">${p.uni}</span></div><h3>${p.emo||"🥖"} ${p.nom}</h3><p>${p.des}</p></div><div class="cbot"><span class="prc">$${Number(p.prc).toLocaleString("es-AR")}</span>${p.stk?`<button class="badd" onclick="addCart(${p.id})">+ Pedir</button>`:`<span class="no-stk">Sin stock</span>`}</div></div>`).join("");
+}
+function addCart(id){const p=prods.find(x=>x.id===id);if(!p)return;const ex=cart.find(x=>x.id===id);ex?ex.qty++:cart.push({...p,qty:1});upCart();}
+function upCart(){
+  const b=document.getElementById("cbar");
+  if(!cart.length){b.classList.remove("show");return;}
+  const n=cart.reduce((a,x)=>a+x.qty,0),t=cart.reduce((a,x)=>a+x.prc*x.qty,0);
+  document.getElementById("ccnt").textContent=`${n} ${n===1?"artículo":"artículos"}`;
+  document.getElementById("ctot").textContent=`Total: $${t.toLocaleString("es-AR")}`;
+  b.classList.add("show");
+}
+function sendWsp(){
+  let m="Hola *Panadería Luján*! Quisiera pedir:%0A%0A",t=0;
+  cart.forEach(x=>{const s=x.prc*x.qty;t+=s;m+=`• ${x.qty}x ${x.nom} (${x.uni}) - $${s.toLocaleString("es-AR")}%0A`;});
+  m+=`%0A*Total:* $${t.toLocaleString("es-AR")}`;
+  const tel=cfg.wsp.replace(/\D/g,"");
+  window.open(tel?`https://wa.me{tel}?text=${m}`:`https://wa.me{m}`,"_blank");
+}
+function openLogin(){document.getElementById("pinIn").value="";document.getElementById("pinErr").style.display="none";document.getElementById("mLogin").classList.add("open");}
+function closeM(){document.getElementById("mLogin").classList.remove("open");document.getElementById("mAdmin").classList.remove("open");}
+function chkPin(){
+  if(document.getElementById("pinIn").value.trim()===cfg.pin){
+    closeM();document.getElementById("cWsp").value=cfg.wsp;document.getElementById("cPin").value=cfg.pin;
+    drawAdm();document.getElementById("mAdmin").classList.add("open");
+  }else document.getElementById("pinErr").style.display="block";
+}
+function saveCfg(){
+  const p=document.getElementById("cPin").value.trim();if(p)cfg.pin=p;
+  cfg.wsp=document.getElementById("cWsp").value.trim();
+  localStorage.setItem("pl_c",JSON.stringify(cfg));alert("¡Ajustes guardados!");
+}
+function saveProd(e){
+  e.preventDefault();
+  const eid=document.getElementById("eid").value;
+  const obj={id:eid?Number(eid):Date.now(),nom:document.getElementById("pNom").value.trim(),cat:document.getElementById("pCat").value,uni:document.getElementById("pUni").value.trim(),prc:Number(document.getElementById("pPrc").value),emo:document.getElementById("pEmo").value.trim()||"🥖",des:document.getElementById("pDes").value.trim(),stk:true};
+  if(eid){const i=prods.findIndex(x=>x.id===Number(eid));if(i>-1){obj.stk=prods[i].stk;prods[i]=obj;}}
+  else prods.unshift(obj);
+  document.getElementById("fProd").reset();document.getElementById("eid").value="";document.getElementById("bSub").textContent="+ Guardar Artículo";
+  save();draw();drawAdm();
+}
+function edProd(id){
+  const p=prods.find(x=>x.id===id);if(!p)return;
+  document.getElementById("eid").value=p.id;document.getElementById("pNom").value=p.nom;document.getElementById("pCat").value=p.cat;
+  document.getElementById("pUni").value=p.uni;document.getElementById("pPrc").value=p.prc;document.getElementById("pEmo").value=p.emo;
+  document.getElementById("pDes").value=p.des;document.getElementById("bSub").textContent="Actualizar Artículo";
+}
+function togStk(id){const p=prods.find(x=>x.id===id);if(p){p.stk=!p.stk;save();draw();drawAdm();}}
+function delProd(id){if(confirm("¿Borrar artículo?")){prods=prods.filter(x=>x.id!==id);save();draw();drawAdm();}}
+function drawAdm(){
+  document.getElementById("acnt").textContent=prods.length;
+  document.getElementById("alist").innerHTML=prods.map(p=>`<div class="aitem"><div><b>${p.emo} ${p.nom}</b> ($${p.prc})<br><span style="color:var(--mut);font-size:.75rem">${p.cat} · ${p.uni}</span></div><div class="aact"><button onclick="togStk(${p.id})" style="background:${p.stk?"#dcfce7":"#fee2e2"}">${p.stk?"Stock":"Agotado"}</button><button onclick="edProd(${p.id})" style="background:#e0f2fe;color:#0369a1">Editar</button><button onclick="delProd(${p.id})" style="background:#fee2e2;color:#dc2626">✕</button></div></div>`).join("");
+}
+drawCats();draw();
 </script>
 </body>
 </html>
