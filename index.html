@@ -5,193 +5,345 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Panadería Luján</title>
 <style>
-:root{--cel:#74ACDF;--cel2:#4a89c4;--azu:#102542;--dor:#F6B40E;--bla:#fff;--txt:#1e293b;--mut:#64748b}
+:root{--cel:#74ACDF;--cel2:#3b82f6;--azu:#102542;--dor:#F6B40E;--bla:#fff;--txt:#1e293b;--mut:#64748b;--ver:#16a34a;--roj:#dc2626}
 *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
 body{min-height:100vh;background:repeating-linear-gradient(90deg,var(--cel) 0 45px,var(--bla) 45px 90px);color:var(--txt);padding-bottom:85px}
-header{background:var(--azu);color:#fff;padding:14px 16px;border-bottom:4px solid var(--dor);position:sticky;top:0;z-index:90;box-shadow:0 4px 12px rgba(0,0,0,.25)}
-.hdr{max-width:900px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:10px}
+header{background:var(--azu);color:#fff;padding:12px 14px;border-bottom:4px solid var(--dor);position:sticky;top:0;z-index:90;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+.hdr{max-width:960px;margin:0 auto}
+.htop{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
 .brand{display:flex;align-items:center;gap:10px}
-.sol{width:40px;height:40px;border-radius:50%;background:var(--dor);border:2px solid #fff;display:grid;place-items:center;font-size:20px;flex-shrink:0}
-.brand h1{font-size:1.25rem;font-weight:800}.brand p{font-size:.78rem;color:#cbd5e1}
-.btn-lock{background:rgba(255,255,255,.12);border:1.5px solid var(--dor);color:#fff;padding:8px 12px;border-radius:10px;font-weight:700;font-size:.82rem;cursor:pointer}
-.wrap{max-width:900px;margin:16px auto;padding:0 12px}
-.box{background:#fff;border:2px solid var(--azu);border-radius:16px;padding:12px;box-shadow:0 6px 18px rgba(16,37,66,.16);margin-bottom:16px}
-.inp{width:100%;padding:10px 12px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:.95rem;margin-bottom:10px}
-.cats{display:flex;gap:7px;overflow-x:auto;padding-bottom:2px}
-.cat{background:#f1f5f9;border:1.5px solid #cbd5e1;color:var(--azu);padding:6px 13px;border-radius:99px;font-size:.83rem;font-weight:700;white-space:nowrap;cursor:pointer}
+.sol{width:38px;height:38px;border-radius:50%;background:var(--dor);border:2px solid #fff;display:grid;place-items:center;font-size:19px;flex-shrink:0}
+.brand h1{font-size:1.2rem;font-weight:800}.badge-on{background:#dcfce7;color:#15803d;font-size:.72rem;font-weight:800;padding:4px 9px;border-radius:99px}
+.nav{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.ntab{background:rgba(255,255,255,.12);border:1.5px solid transparent;color:#e2e8f0;padding:8px 4px;border-radius:10px;font-weight:700;font-size:.84rem;cursor:pointer;text-align:center}
+.ntab.act{background:var(--bla);color:var(--azu);border-color:var(--dor)}
+.wrap{max-width:960px;margin:14px auto;padding:0 12px}
+.sec{display:none}.sec.act{display:block}
+.box{background:#fff;border:2px solid var(--azu);border-radius:16px;padding:14px;box-shadow:0 6px 18px rgba(16,37,66,.16);margin-bottom:14px}
+.inp{width:100%;padding:10px 12px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:.93rem;margin-bottom:8px;background:#fff}
+.cats{display:flex;gap:7px;overflow-x:auto;padding-bottom:4px}
+.cat{background:#f1f5f9;border:1.5px solid #cbd5e1;color:var(--azu);padding:6px 13px;border-radius:99px;font-size:.82rem;font-weight:700;white-space:nowrap;cursor:pointer}
 .cat.act{background:var(--azu);color:#fff;border-color:var(--dor)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
-.card{background:#fff;border:2px solid var(--azu);border-radius:16px;box-shadow:0 6px 15px rgba(16,37,66,.15);display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
-.ctop{padding:13px}
-.tags{display:flex;justify-content:space-between;gap:6px;margin-bottom:6px}
-.tcat{font-size:.7rem;font-weight:800;text-transform:uppercase;background:#e0f2fe;color:#0369a1;padding:3px 8px;border-radius:6px}
-.tuni{font-size:.73rem;font-weight:700;background:#f1f5f9;color:var(--mut);padding:3px 8px;border-radius:6px}
-.card h3{font-size:1.08rem;color:var(--azu);margin-bottom:4px}
-.card p{font-size:.85rem;color:var(--mut);line-height:1.35}
-.cbot{background:#f8fafc;padding:10px 13px;border-top:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center}
-.prc{font-size:1.2rem;font-weight:900;color:var(--azu)}
-.badd{background:var(--cel2);color:#fff;border:none;padding:8px 14px;border-radius:10px;font-weight:700;cursor:pointer}
-.out{opacity:.65}.no-stk{background:#fee2e2;color:#dc2626;font-size:.78rem;font-weight:800;padding:4px 8px;border-radius:6px}
-.cbar{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);width:calc(100% - 24px);max-width:560px;background:var(--azu);color:#fff;border:2px solid var(--dor);border-radius:14px;padding:11px 14px;display:none;justify-content:space-between;align-items:center;z-index:120;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px}
+.card{background:#fff;border:2px solid var(--azu);border-radius:14px;box-shadow:0 4px 12px rgba(16,37,66,.14);display:flex;flex-direction:column;justify-content:space-between;padding:11px;position:relative}
+.promo-tag{position:absolute;top:-8px;right:8px;background:var(--dor);color:var(--azu);font-size:.68rem;font-weight:900;padding:2px 7px;border-radius:6px;border:1px solid var(--azu)}
+.tcat{font-size:.66rem;font-weight:800;text-transform:uppercase;color:#0369a1;margin-bottom:3px}
+.card h3{font-size:.98rem;color:var(--azu);line-height:1.2;margin-bottom:4px}
+.card p{font-size:.76rem;color:var(--mut);margin-bottom:6px;line-height:1.25}
+.prc{font-size:1.12rem;font-weight:900;color:var(--azu)}
+.stk{font-size:.73rem;font-weight:700;margin:3px 0 8px}
+.stk.ok{color:var(--ver)}.stk.no{color:var(--roj)}
+.badd{width:100%;background:var(--cel2);color:#fff;border:none;padding:8px;border-radius:9px;font-weight:800;font-size:.84rem;cursor:pointer}
+.badd:disabled{background:#cbd5e1;color:#64748b;cursor:not-allowed}
+.cbar{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);width:calc(100% - 24px);max-width:560px;background:var(--azu);color:#fff;border:2px solid var(--dor);border-radius:14px;padding:10px 14px;display:none;justify-content:space-between;align-items:center;z-index:120;box-shadow:0 8px 20px rgba(0,0,0,.35)}
 .cbar.show{display:flex}
-.bwsp{background:#25D366;color:#052e16;border:none;padding:9px 14px;border-radius:9px;font-weight:800;cursor:pointer}
-.bg-mod{position:fixed;inset:0;background:rgba(16,37,66,.8);display:none;align-items:center;justify-content:center;padding:14px;z-index:200}
-.bg-mod.open{display:flex}
-.mod{background:#fff;width:100%;max-width:480px;max-height:88vh;overflow-y:auto;border-radius:16px;border:3px solid var(--dor);padding:18px}
-.mod h2{color:var(--azu);font-size:1.2rem;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
-.xbtn{background:#e2e8f0;border:none;width:30px;height:30px;border-radius:50%;font-weight:900;cursor:pointer}
-.fg{margin-bottom:10px}.fg label{display:block;font-size:.8rem;font-weight:700;color:var(--azu);margin-bottom:3px}
-.bpri{width:100%;background:var(--azu);color:#fff;border:2px solid var(--dor);padding:10px;border-radius:10px;font-weight:800;cursor:pointer;margin-top:4px}
-.aitem{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #e2e8f0;font-size:.85rem;gap:6px}
-.aact button{padding:5px 7px;border:none;border-radius:6px;font-weight:700;font-size:.75rem;cursor:pointer;margin-left:3px}
+.bwsp{background:#25D366;color:#052e16;border:none;padding:9px 13px;border-radius:9px;font-weight:800;cursor:pointer;font-size:.85rem}
+.atabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px;padding-bottom:4px}
+.atab{background:#e2e8f0;border:none;padding:8px 12px;border-radius:10px;font-weight:800;font-size:.8rem;white-space:nowrap;cursor:pointer;color:var(--azu)}
+.atab.act{background:var(--azu);color:var(--dor)}
+.apanel{display:none}.apanel.act{display:block}
+.bpri{width:100%;background:var(--azu);color:#fff;border:2px solid var(--dor);padding:10px;border-radius:10px;font-weight:800;cursor:pointer;margin-top:4px;font-size:.9rem}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.item-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #e2e8f0;font-size:.84rem;gap:6px}
+.sbtn{padding:5px 8px;border:none;border-radius:6px;font-weight:700;font-size:.75rem;cursor:pointer}
+.kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.kpi{background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:12px;padding:10px;text-align:center}
+.kpi small{font-size:.72rem;color:var(--mut);font-weight:700;display:block}.kpi strong{font-size:1.15rem;color:var(--azu)}
 </style>
 </head>
 <body>
 <header>
   <div class="hdr">
-    <div class="brand">
-      <div class="sol">☀️</div>
-      <div><h1>Panadería Luján</h1><p>Panificados frescos, facturas y almacén</p></div>
+    <div class="htop">
+      <div class="brand"><div class="sol">☀️</div><h1>Panadería Luján</h1></div>
+      <span class="badge-on">En línea ✓</span>
     </div>
-    <button class="btn-lock" onclick="openLogin()">🔒 Soy Dueño</button>
+    <div class="nav">
+      <button class="ntab act" id="tTienda" onclick="verSec('Tienda')">🛍️ Tienda</button>
+      <button class="ntab" id="tQr" onclick="verSec('Qr')">📱 QR / Link</button>
+      <button class="ntab" id="tDueno" onclick="verSec('Dueno')">🔒 Dueño</button>
+    </div>
   </div>
 </header>
+
 <div class="wrap">
-  <div class="box">
-    <input id="q" class="inp" type="search" placeholder="Buscar pan, facturas, tortas, bebidas..." oninput="draw()">
-    <div id="cats" class="cats"></div>
+  <div id="secTienda" class="sec act">
+    <div class="box">
+      <h2 style="font-size:1.15rem;color:var(--azu);margin-bottom:4px">¡Hacé tu pedido online!</h2>
+      <p style="font-size:.83rem;color:var(--mut);margin-bottom:10px">Armá tu carrito y envialo por WhatsApp. Pagás en efectivo o transferencia al recibir o retirar.</p>
+      <input id="q" class="inp" type="search" placeholder="🔍 Buscar producto..." oninput="drawTienda()">
+      <div id="cats" class="cats"></div>
+    </div>
+    <div id="grid" class="grid"></div>
   </div>
-  <div id="grid" class="grid"></div>
-</div>
-<div id="cbar" class="cbar">
-  <div><strong id="ccnt">0 art.</strong><div id="ctot" style="font-size:.82rem;color:#cbd5e1">Total: $0</div></div>
-  <div style="display:flex;gap:8px">
-    <button onclick="cart=[];upCart()" style="background:transparent;border:1px solid #94a3b8;color:#fff;padding:8px 10px;border-radius:9px;cursor:pointer">Vaciar</button>
-    <button class="bwsp" onclick="sendWsp()">Pedir por WhatsApp</button>
-  </div>
-</div>
 
-<div id="mLogin" class="bg-mod">
-  <div class="mod">
-    <h2>Acceso Dueño <button class="xbtn" onclick="closeM()">✕</button></h2>
-    <p style="font-size:.85rem;color:var(--mut);margin-bottom:10px">Ingresá tu código PIN (por defecto: <b>2026</b>).</p>
-    <input id="pinIn" class="inp" type="password" inputmode="numeric" placeholder="Código PIN">
-    <p id="pinErr" style="color:#dc2626;font-size:.82rem;display:none;margin-bottom:8px">Código incorrecto.</p>
-    <button class="bpri" onclick="chkPin()">Ingresar</button>
+  <div id="secQr" class="sec">
+    <div class="box" style="text-align:center">
+      <h2 style="color:var(--azu);margin-bottom:6px">📲 Cartel QR para Mostrador</h2>
+      <p style="font-size:.85rem;color:var(--mut);margin-bottom:14px">Imprimí o mostrale este código a tus clientes para que entren directo al catálogo desde su celular.</p>
+      <div style="display:inline-block;padding:14px;border:3px solid var(--azu);border-radius:16px;background:#fff">
+        <img id="qrImg" alt="Código QR Panadería Luján" style="width:210px;height:210px;display:block">
+      </div>
+      <p id="qrUrlText" style="font-size:.8rem;font-weight:700;color:var(--azu);margin:10px 0"></p>
+      <div class="row2" style="max-width:360px;margin:0 auto">
+        <button class="bpri" onclick="copiarLink()">📋 Copiar Link</button>
+        <button class="bpri" style="background:var(--dor);color:var(--azu)" onclick="window.print()">🖨️ Imprimir Cartel</button>
+      </div>
+    </div>
   </div>
-</div>
 
-<div id="mAdmin" class="bg-mod">
-  <div class="mod">
-    <h2>Panel Panadería Luján <button class="xbtn" onclick="closeM()">✕</button></h2>
-    <form id="fProd" onsubmit="saveProd(event)">
-      <input type="hidden" id="eid">
-      <div class="fg"><label>Nombre del artículo *</label><input id="pNom" class="inp" required placeholder="Ej: Facturas surtidas"></div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-        <div class="fg"><label>Categoría *</label>
-          <select id="pCat" class="inp">
-            <option>Panificados</option><option>Facturas</option><option>Tortas y Dulces</option>
-            <option>Sándwiches</option><option>Bebidas</option><option>Almacén</option>
-          </select>
+  <div id="secDueno" class="sec">
+    <div id="loginBox" class="box" style="max-width:380px;margin:20px auto;text-align:center">
+      <h2 style="color:var(--azu);margin-bottom:6px">🔒 Acceso Dueño</h2>
+      <p style="font-size:.84rem;color:var(--mut);margin-bottom:12px">Ingresá tu PIN secreto (por defecto: <b>2026</b>)</p>
+      <input id="pinIn" class="inp" type="password" inputmode="numeric" placeholder="Código PIN">
+      <p id="pinErr" style="color:var(--roj);font-size:.8rem;display:none;margin-bottom:8px">PIN incorrecto</p>
+      <button class="bpri" onclick="entrarDueno()">Ingresar al Panel</button>
+    </div>
+
+    <div id="adminBox" style="display:none">
+      <div class="atabs">
+        <button class="atab act" onclick="verPanel('Caja',this)">💵 Caja y Ventas</button>
+        <button class="atab" onclick="verPanel('Prods',this)">📦 Productos y Cat.</button>
+        <button class="atab" onclick="verPanel('Fiados',this)">📒 Fiados y Premios</button>
+        <button class="atab" onclick="verPanel('Rep',this)">📊 Reportes y Ajustes</button>
+      </div>
+      <div id="pCaja" class="apanel act">
+        <div class="box">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+            <h3 style="color:var(--azu)">💵 Control de Caja Diaria</h3>
+            <span id="cajaEstado" style="font-size:.78rem;font-weight:800;padding:4px 9px;border-radius:99px"></span>
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi"><small>Monto Inicial</small><strong id="kIni">$0</strong></div>
+            <div class="kpi"><small>Ventas Hoy</small><strong id="kVen">$0</strong></div>
+            <div class="kpi"><small>Total en Caja</small><strong id="kTot" style="color:var(--ver)">$0</strong></div>
+            <div class="kpi"><small>Cant. Ventas</small><strong id="kCnt">0</strong></div>
+          </div>
+          <div id="boxAbrir" style="display:none">
+            <input id="montoIniIn" class="inp" type="number" placeholder="Efectivo inicial en caja ($)">
+            <button class="bpri" onclick="abrirCaja()">🟢 Abrir Caja del Día</button>
+          </div>
+          <div id="boxVenta" style="display:none">
+            <h4 style="font-size:.9rem;margin-bottom:6px;color:var(--azu)">+ Registrar Venta Rápida en Mostrador</h4>
+            <div class="row2">
+              <input id="vDesc" class="inp" placeholder="Detalle (ej: 1kg pan + facturas)">
+              <input id="vMonto" class="inp" type="number" placeholder="Monto ($)">
+            </div>
+            <div class="row2">
+              <select id="vMetodo" class="inp"><option>Efectivo</option><option>Transferencia / QR</option><option>Fiado (Cuenta)</option></select>
+              <select id="vCliente" class="inp"><option value="">Cliente ocasional</option></select>
+            </div>
+            <button class="bpri" onclick="registrarVenta()">✅ Sumar Venta a Caja</button>
+            <button onclick="cerrarCaja()" style="width:100%;margin-top:8px;padding:9px;border-radius:10px;border:1.5px solid var(--roj);background:#fee2e2;color:var(--roj);font-weight:800;cursor:pointer">🔴 Cerrar Caja y Guardar Resumen</button>
+          </div>
         </div>
-        <div class="fg"><label>Presentación *</label><input id="pUni" class="inp" required placeholder="Ej: x Kg / x Docena"></div>
+        <div class="box"><h4 style="margin-bottom:8px;color:var(--azu)">Últimas ventas de hoy</h4><div id="listaVentasHoy"></div></div>
       </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-        <div class="fg"><label>Precio ($) *</label><input id="pPrc" class="inp" type="number" required placeholder="2500"></div>
-        <div class="fg"><label>Emoji (opcional)</label><input id="pEmo" class="inp" placeholder="🥐"></div>
+
+      <div id="pProds" class="apanel">
+        <div class="box">
+          <h3 style="color:var(--azu);margin-bottom:8px">➕ Agregar Categoría Nueva</h3>
+          <div style="display:flex;gap:8px">
+            <input id="nuevaCatIn" class="inp" style="margin:0" placeholder="Ej: Artículos de Limpieza, Fiambres...">
+            <button class="sbtn" style="background:var(--azu);color:#fff;padding:0 14px" onclick="agregarCat()">Agregar</button>
+          </div>
+        </div>
+        <div class="box">
+          <h3 style="color:var(--azu);margin-bottom:8px">📦 Cargar / Editar Producto</h3>
+          <form onsubmit="guardarProd(event)">
+            <input type="hidden" id="eid">
+            <input id="pNom" class="inp" required placeholder="Nombre (ej: Azúcar 1kg, Pan Francés)">
+            <div class="row2">
+              <select id="pCat" class="inp"></select>
+              <input id="pStk" class="inp" type="number" required placeholder="Stock disponible (ej: 15)">
+            </div>
+            <div class="row2">
+              <input id="pPrc" class="inp" type="number" required placeholder="Precio normal ($)">
+              <input id="pPromo" class="inp" placeholder="Promo/Descuento (ej: 10% OFF)">
+            </div>
+            <input id="pDes" class="inp" placeholder="Detalle opcional (marca, peso, sabor)">
+            <button id="bSub" class="bpri" type="submit">Guardar Producto</button>
+          </form>
+          <div id="listaAdminProds" style="margin-top:12px"></div>
+        </div>
       </div>
-      <div class="fg"><label>Descripción detallada *</label><input id="pDes" class="inp" required placeholder="Detalle del producto, ingredientes, peso..."></div>
-      <button id="bSub" class="bpri" type="submit">+ Guardar Artículo</button>
-    </form>
-    <div style="margin-top:14px;padding-top:12px;border-top:2px solid #e2e8f0">
-      <strong style="font-size:.9rem;color:var(--azu)">⚙️ Ajustes del Dueño</strong>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
-        <div class="fg"><label>WhatsApp (con 549)</label><input id="cWsp" class="inp" placeholder="549381..."></div>
-        <div class="fg"><label>Código PIN</label><input id="cPin" class="inp" placeholder="2026"></div>
+
+      <div id="pFiados" class="apanel">
+        <div class="box">
+          <h3 style="color:var(--azu);margin-bottom:8px">👥 Clientes, Fiados y Puntos</h3>
+          <div class="row2">
+            <input id="cliNom" class="inp" placeholder="Nombre del cliente">
+            <input id="cliTel" class="inp" placeholder="Teléfono (opcional)">
+          </div>
+          <button class="bpri" onclick="agregarCliente()">+ Registrar Cliente</button>
+          <p style="font-size:.78rem;color:var(--mut);margin-top:8px">⭐ Cada compra suma <b>1 punto</b>. Al llegar a <b>10 puntos</b> puede canjear un premio.</p>
+          <div id="listaClientes" style="margin-top:10px"></div>
+        </div>
       </div>
-      <button type="button" onclick="saveCfg()" style="width:100%;padding:8px;border-radius:9px;border:1.5px solid var(--azu);background:#f1f5f9;font-weight:700;cursor:pointer">Guardar Ajustes</button>
-    </div>
-    <div style="margin-top:14px;padding-top:12px;border-top:2px solid #e2e8f0">
-      <strong style="font-size:.9rem;color:var(--azu)">📦 Artículos (<span id="acnt">0</span>)</strong>
-      <div id="alist"></div>
+
+      <div id="pRep" class="apanel">
+        <div class="box">
+          <h3 style="color:var(--azu);margin-bottom:8px">📊 Reporte de Ventas</h3>
+          <div class="kpi-grid">
+            <div class="kpi"><small>Últimos 7 días (Semanal)</small><strong id="rSem">$0</strong></div>
+            <div class="kpi"><small>Últimos 30 días (Mensual)</small><strong id="rMes">$0</strong></div>
+          </div>
+          <h4 style="font-size:.88rem;margin:8px 0;color:var(--azu)">Historial de Cierres de Caja</h4>
+          <div id="listaCierres"></div>
+        </div>
+        <div class="box">
+          <h3 style="color:var(--azu);margin-bottom:8px">⚙️ Ajustes de Panadería Luján</h3>
+          <input id="cWsp" class="inp" placeholder="WhatsApp pedidos (ej: 5493811234567)">
+          <input id="cPin" class="inp" placeholder="Cambiar PIN de dueño (actual: 2026)">
+          <button class="bpri" onclick="guardarAjustes()">Guardar Ajustes</button>
+        </div>
+      </div>
     </div>
   </div>
 </div>
 
+<div id="cbar" class="cbar">
+  <div><strong id="ccnt">0 art.</strong><div id="ctot" style="font-size:.82rem;color:#fde047">Total: $0</div></div>
+  <div style="display:flex;gap:8px">
+    <button onclick="cart=[];upCart()" style="background:transparent;border:1px solid #94a3b8;color:#fff;padding:7px 9px;border-radius:9px;cursor:pointer">Vaciar</button>
+    <button class="bwsp" onclick="sendWsp()">Enviar Pedido</button>
+  </div>
+</div>
 <script>
-const CATS=["Todos","Panificados","Facturas","Tortas y Dulces","Sándwiches","Bebidas","Almacén"];
-const INIT=[
-  {id:1,nom:"Pan Francés Crocante",cat:"Panificados",uni:"x Kg",prc:2200,emo:"🥖",des:"Horneado en el día, corteza dorada y miga tierna.",stk:true},
-  {id:2,nom:"Pan Miñón / Felipitos",cat:"Panificados",uni:"x Kg",prc:2400,emo:"🍞",des:"Ideales para acompañar las comidas o armar sanguchitos.",stk:true},
-  {id:3,nom:"Facturas Surtidas",cat:"Facturas",uni:"x Docena",prc:5500,emo:"🥐",des:"Medialunas de manteca y grasa, pastelera, dulce de leche y membrillo.",stk:true},
-  {id:4,nom:"Tortillas Tucumanas",cat:"Panificados",uni:"x Unidad",prc:500,emo:"🫓",des:"Clásicas tortillas finas o raspaditas recién salidas del horno.",stk:true},
-  {id:5,nom:"Pastaflora de Membrillo",cat:"Tortas y Dulces",uni:"Entera",prc:4800,emo:"🥧",des:"Masa frola casera con abundante dulce de membrillo artesanal.",stk:true},
-  {id:6,nom:"Sándwiches de Miga",cat:"Sándwiches",uni:"x Docena",prc:9500,emo:"🥪",des:"Triples de jamón y queso en pan de miga fresco y húmedo.",stk:true}
+const DEF_CATS=["Todas","Almacén","Bebidas","Lácteos","Panadería","Artículos de Limpieza"];
+const DEF_PRODS=[
+  {id:1,nom:"Pan Francés x Kg",cat:"Panadería",prc:2200,stk:20,promo:"",des:"Recién horneado"},
+  {id:2,nom:"Facturas Surtidas x Docena",cat:"Panadería",prc:5500,stk:10,promo:"10% OFF",des:"Medialunas y dulce de leche"},
+  {id:3,nom:"Azúcar 1kg",cat:"Almacén",prc:1200,stk:11,promo:"",des:"Primera marca"},
+  {id:4,nom:"Leche Entera 1L",cat:"Lácteos",prc:2200,stk:21,promo:"",des:"Larga vida / sachet"},
+  {id:5,nom:"Gaseosa Cola 2.25L",cat:"Bebidas",prc:3100,stk:8,promo:"",des:"Bien fría"},
+  {id:6,nom:"Lavandina 1L",cat:"Artículos de Limpieza",prc:1500,stk:12,promo:"",des:"Máxima pureza"}
 ];
-let prods=JSON.parse(localStorage.getItem("pl_p"))||INIT;
-let cfg=JSON.parse(localStorage.getItem("pl_c"))||{pin:"2026",wsp:""};
-let actCat="Todos",cart=[];
-const save=()=>localStorage.setItem("pl_p",JSON.stringify(prods));
-function drawCats(){document.getElementById("cats").innerHTML=CATS.map(c=>`<button class="cat ${c===actCat?"act":""}" onclick="setCat('${c}')">${c}</button>`).join("");}
-function setCat(c){actCat=c;drawCats();draw();}
-function draw(){
-  const q=document.getElementById("q").value.toLowerCase().trim();
-  const list=prods.filter(p=>(actCat==="Todos"||p.cat===actCat)&&(p.nom.toLowerCase().includes(q)||p.des.toLowerCase().includes(q)));
-  const g=document.getElementById("grid");
-  if(!list.length){g.innerHTML='<div class="box" style="grid-column:1/-1;text-align:center">No encontramos artículos.</div>';return;}
-  g.innerHTML=list.map(p=>`<div class="card ${p.stk?"":"out"}"><div class="ctop"><div class="tags"><span class="tcat">${p.cat}</span><span class="tuni">${p.uni}</span></div><h3>${p.emo||"🥖"} ${p.nom}</h3><p>${p.des}</p></div><div class="cbot"><span class="prc">$${Number(p.prc).toLocaleString("es-AR")}</span>${p.stk?`<button class="badd" onclick="addCart(${p.id})">+ Pedir</button>`:`<span class="no-stk">Sin stock</span>`}</div></div>`).join("");
+let cats=JSON.parse(localStorage.getItem("pl2_cats"))||DEF_CATS;
+let prods=JSON.parse(localStorage.getItem("pl2_prods"))||DEF_PRODS;
+let caja=JSON.parse(localStorage.getItem("pl2_caja"))||{abierta:false,inicial:0,ventas:[]};
+let cierres=JSON.parse(localStorage.getItem("pl2_cierres"))||[];
+let clientes=JSON.parse(localStorage.getItem("pl2_cli"))||[];
+let cfg=JSON.parse(localStorage.getItem("pl2_cfg"))||{pin:"2026",wsp:""};
+let actCat="Todas",cart=[];
+
+function saveAll(){
+  localStorage.setItem("pl2_cats",JSON.stringify(cats));
+  localStorage.setItem("pl2_prods",JSON.stringify(prods));
+  localStorage.setItem("pl2_caja",JSON.stringify(caja));
+  localStorage.setItem("pl2_cierres",JSON.stringify(cierres));
+  localStorage.setItem("pl2_cli",JSON.stringify(clientes));
+  localStorage.setItem("pl2_cfg",JSON.stringify(cfg));
 }
-function addCart(id){const p=prods.find(x=>x.id===id);if(!p)return;const ex=cart.find(x=>x.id===id);ex?ex.qty++:cart.push({...p,qty:1});upCart();}
+function verSec(s){
+  ["Tienda","Qr","Dueno"].forEach(x=>{
+    document.getElementById("sec"+x).classList.toggle("act",x===s);
+    document.getElementById("t"+x).classList.toggle("act",x===s);
+  });
+  if(s==="Qr"){
+    const u=window.location.href.split("#")[0];
+    document.getElementById("qrUrlText").textContent=u;
+    document.getElementById("qrImg").src="https://qrserver.com"+encodeURIComponent(u);
+  }
+}
+function copiarLink(){navigator.clipboard.writeText(window.location.href);alert("¡Enlace copiado!");}
+function drawTienda(){
+  document.getElementById("cats").innerHTML=cats.map(c=>`<button class="cat ${c===actCat?"act":""}" onclick="actCat='${c}';drawTienda()">${c}</button>`).join("");
+  const q=document.getElementById("q").value.toLowerCase().trim();
+  const list=prods.filter(p=>(actCat==="Todas"||p.cat===actCat)&&(p.nom.toLowerCase().includes(q)||(p.des||"").toLowerCase().includes(q)));
+  document.getElementById("grid").innerHTML=list.length?list.map(p=>`<div class="card">
+    ${p.promo?`<span class="promo-tag">🔥 ${p.promo}</span>`:""}
+    <div><div class="tcat">${p.cat}</div><h3>${p.nom}</h3>${p.des?`<p>${p.des}</p>`:""}</div>
+    <div><div class="prc">$${Number(p.prc).toLocaleString("es-AR")}</div>
+    <div class="stk ${p.stk>0?"ok":"no"}">${p.stk>0?"Disponible: "+p.stk:"Sin stock"}</div>
+    <button class="badd" ${p.stk<=0?"disabled":""} onclick="addCart(${p.id})">+ Agregar</button></div>
+  </div>`).join(""):'<div class="box" style="grid-column:1/-1;text-align:center">No hay productos en esta categoría.</div>';
+}
+function addCart(id){
+  const p=prods.find(x=>x.id===id);if(!p||p.stk<=0)return;
+  const ex=cart.find(x=>x.id===id);
+  if(ex){if(ex.qty<p.stk)ex.qty++;}else cart.push({...p,qty:1});
+  upCart();
+}
 function upCart(){
   const b=document.getElementById("cbar");
   if(!cart.length){b.classList.remove("show");return;}
   const n=cart.reduce((a,x)=>a+x.qty,0),t=cart.reduce((a,x)=>a+x.prc*x.qty,0);
-  document.getElementById("ccnt").textContent=`${n} ${n===1?"artículo":"artículos"}`;
+  document.getElementById("ccnt").textContent=`${n} art.`;
   document.getElementById("ctot").textContent=`Total: $${t.toLocaleString("es-AR")}`;
   b.classList.add("show");
 }
 function sendWsp(){
   let m="Hola *Panadería Luján*! Quisiera pedir:%0A%0A",t=0;
-  cart.forEach(x=>{const s=x.prc*x.qty;t+=s;m+=`• ${x.qty}x ${x.nom} (${x.uni}) - $${s.toLocaleString("es-AR")}%0A`;});
+  cart.forEach(x=>{const s=x.prc*x.qty;t+=s;m+=`• ${x.qty}x ${x.nom} - $${s.toLocaleString("es-AR")}%0A`;});
   m+=`%0A*Total:* $${t.toLocaleString("es-AR")}`;
   const tel=cfg.wsp.replace(/\D/g,"");
   window.open(tel?`https://wa.me{tel}?text=${m}`:`https://wa.me{m}`,"_blank");
 }
-function openLogin(){document.getElementById("pinIn").value="";document.getElementById("pinErr").style.display="none";document.getElementById("mLogin").classList.add("open");}
-function closeM(){document.getElementById("mLogin").classList.remove("open");document.getElementById("mAdmin").classList.remove("open");}
-function chkPin(){
+function entrarDueno(){
   if(document.getElementById("pinIn").value.trim()===cfg.pin){
-    closeM();document.getElementById("cWsp").value=cfg.wsp;document.getElementById("cPin").value=cfg.pin;
-    drawAdm();document.getElementById("mAdmin").classList.add("open");
+    document.getElementById("loginBox").style.display="none";
+    document.getElementById("adminBox").style.display="block";
+    document.getElementById("cWsp").value=cfg.wsp;document.getElementById("cPin").value=cfg.pin;
+    renderAdminAll();
   }else document.getElementById("pinErr").style.display="block";
 }
-function saveCfg(){
-  const p=document.getElementById("cPin").value.trim();if(p)cfg.pin=p;
-  cfg.wsp=document.getElementById("cWsp").value.trim();
-  localStorage.setItem("pl_c",JSON.stringify(cfg));alert("¡Ajustes guardados!");
+function verPanel(p,btn){
+  document.querySelectorAll(".apanel").forEach(x=>x.classList.remove("act"));
+  document.querySelectorAll(".atab").forEach(x=>x.classList.remove("act"));
+  document.getElementById("p"+p).classList.add("act");btn.classList.add("act");renderAdminAll();
 }
-function saveProd(e){
-  e.preventDefault();
-  const eid=document.getElementById("eid").value;
-  const obj={id:eid?Number(eid):Date.now(),nom:document.getElementById("pNom").value.trim(),cat:document.getElementById("pCat").value,uni:document.getElementById("pUni").value.trim(),prc:Number(document.getElementById("pPrc").value),emo:document.getElementById("pEmo").value.trim()||"🥖",des:document.getElementById("pDes").value.trim(),stk:true};
-  if(eid){const i=prods.findIndex(x=>x.id===Number(eid));if(i>-1){obj.stk=prods[i].stk;prods[i]=obj;}}
-  else prods.unshift(obj);
-  document.getElementById("fProd").reset();document.getElementById("eid").value="";document.getElementById("bSub").textContent="+ Guardar Artículo";
-  save();draw();drawAdm();
+function abrirCaja(){caja={abierta:true,inicial:Number(document.getElementById("montoIniIn").value)||0,ventas:[],fecha:new Date().toLocaleDateString("es-AR")};saveAll();renderAdminAll();}
+function registrarVenta(){
+  const m=Number(document.getElementById("vMonto").value);if(!m||m<=0)return alert("Ingresá un monto válido");
+  const desc=document.getElementById("vDesc").value.trim()||"Venta mostrador",met=document.getElementById("vMetodo").value,cid=Number(document.getElementById("vCliente").value);
+  caja.ventas.unshift({id:Date.now(),desc,monto:m,met,hora:new Date().toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit"}),ts:Date.now()});
+  if(cid){const cl=clientes.find(x=>x.id===cid);if(cl){cl.puntos=(cl.puntos||0)+1;if(met==="Fiado (Cuenta)")cl.deuda=(cl.deuda||0)+m;}}
+  document.getElementById("vDesc").value="";document.getElementById("vMonto").value="";saveAll();renderAdminAll();
+}
+function cerrarCaja(){
+  if(!confirm("¿Cerrar la caja de hoy y guardar el resumen?"))return;
+  const ven=caja.ventas.filter(v=>v.met!=="Fiado (Cuenta)").reduce((a,v)=>a+v.monto,0);
+  cierres.unshift({fecha:caja.fecha||new Date().toLocaleDateString("es-AR"),inicial:caja.inicial,ventas:ven,total:caja.inicial+ven,cant:caja.ventas.length,ts:Date.now()});
+  caja={abierta:false,inicial:0,ventas:[]};saveAll();renderAdminAll();alert("¡Caja cerrada!");
+}
+function agregarCat(){const c=document.getElementById("nuevaCatIn").value.trim();if(c&&!cats.includes(c)){cats.push(c);document.getElementById("nuevaCatIn").value="";saveAll();drawTienda();renderAdminAll();}}
+function guardarProd(e){
+  e.preventDefault();const eid=document.getElementById("eid").value;
+  const obj={id:eid?Number(eid):Date.now(),nom:document.getElementById("pNom").value.trim(),cat:document.getElementById("pCat").value,stk:Number(document.getElementById("pStk").value),prc:Number(document.getElementById("pPrc").value),promo:document.getElementById("pPromo").value.trim(),des:document.getElementById("pDes").value.trim()};
+  if(eid){const i=prods.findIndex(x=>x.id===Number(eid));if(i>-1)prods[i]=obj;}else prods.unshift(obj);
+  e.target.reset();document.getElementById("eid").value="";document.getElementById("bSub").textContent="Guardar Producto";saveAll();drawTienda();renderAdminAll();
 }
 function edProd(id){
   const p=prods.find(x=>x.id===id);if(!p)return;
   document.getElementById("eid").value=p.id;document.getElementById("pNom").value=p.nom;document.getElementById("pCat").value=p.cat;
-  document.getElementById("pUni").value=p.uni;document.getElementById("pPrc").value=p.prc;document.getElementById("pEmo").value=p.emo;
-  document.getElementById("pDes").value=p.des;document.getElementById("bSub").textContent="Actualizar Artículo";
+  document.getElementById("pStk").value=p.stk;document.getElementById("pPrc").value=p.prc;document.getElementById("pPromo").value=p.promo||"";
+  document.getElementById("pDes").value=p.des||"";document.getElementById("bSub").textContent="Actualizar Producto";
 }
-function togStk(id){const p=prods.find(x=>x.id===id);if(p){p.stk=!p.stk;save();draw();drawAdm();}}
-function delProd(id){if(confirm("¿Borrar artículo?")){prods=prods.filter(x=>x.id!==id);save();draw();drawAdm();}}
-function drawAdm(){
-  document.getElementById("acnt").textContent=prods.length;
-  document.getElementById("alist").innerHTML=prods.map(p=>`<div class="aitem"><div><b>${p.emo} ${p.nom}</b> ($${p.prc})<br><span style="color:var(--mut);font-size:.75rem">${p.cat} · ${p.uni}</span></div><div class="aact"><button onclick="togStk(${p.id})" style="background:${p.stk?"#dcfce7":"#fee2e2"}">${p.stk?"Stock":"Agotado"}</button><button onclick="edProd(${p.id})" style="background:#e0f2fe;color:#0369a1">Editar</button><button onclick="delProd(${p.id})" style="background:#fee2e2;color:#dc2626">✕</button></div></div>`).join("");
+function delProd(id){if(confirm("¿Eliminar producto?")){prods=prods.filter(x=>x.id!==id);saveAll();drawTienda();renderAdminAll();}}
+function agregarCliente(){const nom=document.getElementById("cliNom").value.trim();if(!nom)return;clientes.unshift({id:Date.now(),nom,tel:document.getElementById("cliTel").value.trim(),deuda:0,puntos:0});document.getElementById("cliNom").value="";document.getElementById("cliTel").value="";saveAll();renderAdminAll();}
+function abonarDeuda(id){const cl=clientes.find(x=>x.id===id);if(!cl)return;const ab=Number(prompt(`Deuda de ${cl.nom}: $${cl.deuda}\n¿Cuánto paga ahora?`));if(ab>0){cl.deuda=Math.max(0,cl.deuda-ab);saveAll();renderAdminAll();}}
+function canjearPremio(id){const cl=clientes.find(x=>x.id===id);if(!cl||cl.puntos<10)return;if(confirm(`¿Canjear 10 puntos de ${cl.nom}?`)){cl.puntos-=10;saveAll();renderAdminAll();}}
+function guardarAjustes(){const p=document.getElementById("cPin").value.trim();if(p)cfg.pin=p;cfg.wsp=document.getElementById("cWsp").value.trim();saveAll();alert("¡Ajustes guardados!");}
+function renderAdminAll(){
+  const est=document.getElementById("cajaEstado");est.textContent=caja.abierta?"🟢 Caja Abierta":"🔴 Caja Cerrada";
+  est.style.background=caja.abierta?"#dcfce7":"#fee2e2";est.style.color=caja.abierta?"#15803d":"#dc2626";
+  document.getElementById("boxAbrir").style.display=caja.abierta?"none":"block";document.getElementById("boxVenta").style.display=caja.abierta?"block":"none";
+  const venEf=caja.ventas.filter(v=>v.met!=="Fiado (Cuenta)").reduce((a,v)=>a+v.monto,0);
+  document.getElementById("kIni").textContent="$"+caja.inicial.toLocaleString("es-AR");document.getElementById("kVen").textContent="$"+venEf.toLocaleString("es-AR");
+  document.getElementById("kTot").textContent="$"+(caja.inicial+venEf).toLocaleString("es-AR");document.getElementById("kCnt").textContent=caja.ventas.length;
+  document.getElementById("listaVentasHoy").innerHTML=caja.ventas.map(v=>`<div class="item-row"><div><b>${v.desc}</b> <small>(${v.hora} · ${v.met})</small></div><b>$${v.monto.toLocaleString("es-AR")}</b></div>`).join("")||"<small>Sin ventas aún hoy.</small>";
+  document.getElementById("pCat").innerHTML=cats.filter(c=>c!=="Todas").map(c=>`<option>${c}</option>`).join("");
+  document.getElementById("listaAdminProds").innerHTML=prods.map(p=>`<div class="item-row"><div><b>${p.nom}</b> ($${p.prc})<br><small>${p.cat} · Stock: ${p.stk} ${p.promo?"· "+p.promo:""}</small></div><div><button class="sbtn" style="background:#e0f2fe" onclick="edProd(${p.id})">Editar</button> <button class="sbtn" style="background:#fee2e2;color:#dc2626" onclick="delProd(${p.id})">✕</button></div></div>`).join("");
+  document.getElementById("vCliente").innerHTML='<option value="">Cliente ocasional</option>'+clientes.map(c=>`<option value="${c.id}">${c.nom}</option>`).join("");
+  document.getElementById("listaClientes").innerHTML=clientes.map(c=>`<div class="item-row"><div><b>${c.nom}</b><br><small>Fiado: <b style="color:${c.deuda>0?"var(--roj)":"var(--ver)"}">$${c.deuda}</b> · ⭐ ${c.puntos} pts</small></div><div>${c.deuda>0?`<button class="sbtn" style="background:#dcfce7" onclick="abonarDeuda(${c.id})">Cobrar</button>`:""} ${c.puntos>=10?`<button class="sbtn" style="background:var(--dor)" onclick="canjearPremio(${c.id})">🎁 Premio</button>`:""}</div></div>`).join("")||"<small>Sin clientes cargados.</small>";
+  const ahora=Date.now(),sem=7*864e5,mes=30*864e5;
+  document.getElementById("rSem").textContent="$"+(cierres.filter(x=>ahora-x.ts<=sem).reduce((a,x)=>a+x.ventas,0)+venEf).toLocaleString("es-AR");
+  document.getElementById("rMes").textContent="$"+(cierres.filter(x=>ahora-x.ts<=mes).reduce((a,x)=>a+x.ventas,0)+venEf).toLocaleString("es-AR");
+  document.getElementById("listaCierres").innerHTML=cierres.map(c=>`<div class="item-row"><div><b>${c.fecha}</b> (${c.cant} ventas)</div><b>$${c.ventas.toLocaleString("es-AR")}</b></div>`).join("")||"<small>Aún no hay cierres guardados.</small>";
 }
-drawCats();draw();
+drawTienda();
 </script>
 </body>
 </html>
