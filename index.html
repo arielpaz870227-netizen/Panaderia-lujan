@@ -327,8 +327,8 @@ function sendWsp(){
   let m="Hola *Panadería Luján*! Quisiera pedir:%0A%0A",t=0;
   cart.forEach(x=>{const s=x.prc*x.qty;t+=s;m+=`• ${x.qty}x ${x.nom} - $${s.toLocaleString("es-AR")}%0A`;});
   m+=`%0A*Total:* $${t.toLocaleString("es-AR")}`;
-  const tel=cfg.wsp.replace(/\D/g,"");
-  window.open(tel?`https://wa.me{tel}?text=${m}`:`https://wa.me{m}`,"_blank");
+  const tel=cfg.wsp.replace(/\D/g,"")
+  window.open(tel?`https://wa.me/${tel}?text=${m}`:`https://wa.me{m}`,"_blank")
 }
 function entrarDueno(){
   if(document.getElementById("pinIn").value.trim()===cfg.pin){
