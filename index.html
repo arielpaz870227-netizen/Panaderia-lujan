@@ -240,6 +240,40 @@ function drawQR(text){
   qrImg.src=["https:/","/quickchart.io/qr?size=210&text="].join("")+encodeURIComponent(text);
 }
 
+const SB_URL=["https:/","/hheczmtbigalyzdkpzcy.supabase.co/rest/v1/panaderia_datos"].join("");
+const SB_KEY="sb_publishable_Q8UboD5KuXew5ufmqCC68w_rCnOUn0f";
+const SB_HDR={"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY,"Content-Type":"application/json","Prefer":"resolution=merge-duplicates"};
+
+async function syncCloud(dato){
+  try{
+    await fetch(SB_URL,{method:"POST",headers:SB_HDR,body:JSON.stringify({clave:"estado_general",valor:dato,actualizado:new Date().toISOString()})});
+  }catch(e){}
+}
+
+async function loadCloud(){
+  try{
+    const r=await fetch(SB_URL+"?clave=eq.estado_general&select=valor",{headers:SB_HDR});
+    const d=await r.json();
+    if(d&&d[0]&&d[0].valor){
+      const v=d[0].valor;
+      if(v.cats)cats=v.cats;
+      if(v.prods)prods=v.prods;
+      if(v.caja)caja=v.caja;
+      if(v.cierres)cierres=v.cierres;
+      if(v.clientes)clientes=v.clientes;
+      if(v.cfg)cfg=v.cfg;
+      localStorage.setItem("pl2_cats",JSON.stringify(cats));
+      localStorage.setItem("pl2_prods",JSON.stringify(prods));
+      localStorage.setItem("pl2_caja",JSON.stringify(caja));
+      localStorage.setItem("pl2_cierres",JSON.stringify(cierres));
+      localStorage.setItem("pl2_cli",JSON.stringify(clientes));
+      localStorage.setItem("pl2_cfg",JSON.stringify(cfg));
+      drawTienda();
+      if(document.getElementById("adminBox").style.display==="block")renderAdminAll();
+    }
+  }catch(e){}
+}
+
 function saveAll(){
   localStorage.setItem("pl2_cats",JSON.stringify(cats));
   localStorage.setItem("pl2_prods",JSON.stringify(prods));
@@ -247,8 +281,10 @@ function saveAll(){
   localStorage.setItem("pl2_cierres",JSON.stringify(cierres));
   localStorage.setItem("pl2_cli",JSON.stringify(clientes));
   localStorage.setItem("pl2_cfg",JSON.stringify(cfg));
+  syncCloud({cats,prods,caja,cierres,clientes,cfg});
 }
-function verSec(s){
+
+  function verSec(s){
   ["Tienda","Qr","Dueno"].forEach(x=>{
     document.getElementById("sec"+x).classList.toggle("act",x===s);
     document.getElementById("t"+x).classList.toggle("act",x===s);
@@ -356,7 +392,7 @@ function renderAdminAll(){
   document.getElementById("rMes").textContent="$"+(cierres.filter(x=>ahora-x.ts<=mes).reduce((a,x)=>a+x.ventas,0)+venEf).toLocaleString("es-AR");
   document.getElementById("listaCierres").innerHTML=cierres.map(c=>`<div class="item-row"><div><b>${c.fecha}</b> (${c.cant} ventas)</div><b>$${c.ventas.toLocaleString("es-AR")}</b></div>`).join("")||"<small>Aún no hay cierres guardados.</small>";
 }
-drawTienda();
+drawTienda();loadCloud();
 </script>
 </body>
 </html>
