@@ -628,56 +628,81 @@ function renderAdminAll(){
   
 }
 drawTienda();loadCloud();
-  let html5Qr=null,scanModo="";
+  let scanStream=null,scanTimer=null,scanModo="";
 async function abrirScanner(modo){
   scanModo=modo;
-  document.getElementById("scanModal").style.display="grid";
-  if(!window.Html5Qrcode){
-    await new Promise((ok,err)=>{
-      const s=document.createElement("script");
-  s.src="https://unpkg.com" + "/" + "html5-qrcode";
-
-      s.onload=ok;s.onerror=err;
-      document.head.appendChild(s);
-    }).catch(()=>{cerrarScanner();alert("Sin conexión para cargar el lector.");});
-    if(!window.Html5Qrcode)return;
+  let m=document.getElementById("scanModal");
+  if(!m){
+    m=document.createElement("div");
+    m.id="scanModal";
+    m.className="modal-bg";
+    m.onclick=(e)=>{if(e.target===m)cerrarScanner();};
+    m.innerHTML='<div class="box" style="width:100%;max-width:360px;text-align:center"><h3 style="color:var(--azu);margin-bottom:8px">📷 Escaneando código...</h3><div id="reader" style="width:100%;border-radius:10px;overflow:hidden;margin-bottom:10px"></div><button type="button" onclick="cerrarScanner()" class="bpri" style="background:var(--roj)">Cancelar</button></div>';
+    document.body.appendChild(m);
   }
-  html5Qr=new Html5Qrcode("reader");
-  html5Qr.start({facingMode:"environment"},{fps:10,qrbox:{width:240,height:130}},(cod)=>{
-    cerrarScanner();
-    const c=cod.trim();
-    if(scanModo==="venta"){
-      const p=prods.find(x=>(x.cod||"").trim()===c);
-      if(!p)return alert("Código no encontrado: "+c);
-      if(p.stk<=0)return alert("Sin stock de: "+p.nom);
-      addVentaItem(p.id);
-    }else if(scanModo==="prod"){
-      const ex=prods.find(x=>(x.cod||"").trim()===c);
-      if(ex){
-        document.getElementById("eid").value=ex.id;
-        document.getElementById("pNom").value=ex.nom;
-        document.getElementById("pCod").value=ex.cod||c;
-        document.getElementById("pCat").value=ex.cat;
-        document.getElementById("pStk").value=ex.stk;
-        document.getElementById("pCost").value=ex.cost||"";
-        document.getElementById("pPrc").value=ex.prc;
-        document.getElementById("pPromo").value=ex.promo||"";
-        document.getElementById("pDes").value=ex.des||"";
-        document.getElementById("pImg").value=ex.img||"";
-        document.getElementById("bSub").textContent="Actualizar Producto";
-        document.getElementById("pStk").focus();
-        alert("Producto encontrado: "+ex.nom+". Modificá el stock y tocá Actualizar.");
-      }else{
-        document.getElementById("pCod").value=c;
-        document.getElementById("pNom").focus();
-      }
+  m.style.display="grid";
+  const r=document.getElementById("reader");
+  r.innerHTML='<video id="scanVid" autoplay playsinline style="width:100%;border-radius:10px"></video><p id="scanMsg" style="font-size:.8rem;color:#64748b;margin-top:4px">Apuntá al código de barras...</p>';
+  try{
+    scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});
+    const vid=document.getElementById("scanVid");
+    vid.srcObject=scanStream;
+    await vid.play();
+    if("BarcodeDetector" in window){
+      const det=new BarcodeDetector({formats:["ean_13","ean_8","upc_a","upc_e","code_128","code_39","qr_code"]});
+      scanTimer=setInterval(async()=>{
+        try{
+          const codes=await det.detect(vid);
+          if(codes.length){
+            const c=codes[0].rawValue.trim();
+            cerrarScanner();
+            procesarCodigo(c);
+          }
+        }catch(e){}
+      },350);
+    }else{
+      document.getElementById("scanMsg").textContent="Tu navegador no soporta lectura automática. Escribí el código manualmente.";
     }
-  }).catch(()=>{cerrarScanner();alert("No se pudo abrir la cámara. Verificá los permisos.");});
+  }catch(e){
+    cerrarScanner();
+    alert("No se pudo abrir la cámara. Revisá los permisos del navegador.");
+  }
+}
+function procesarCodigo(c){
+  if(scanModo==="venta"){
+    const p=prods.find(x=>(x.cod||"").trim()===c);
+    if(!p)return alert("Código no encontrado: "+c);
+    if(p.stk<=0)return alert("Sin stock de: "+p.nom);
+    addVentaItem(p.id);
+  }else if(scanModo==="prod"){
+    const ex=prods.find(x=>(x.cod||"").trim()===c);
+    if(ex){
+      document.getElementById("eid").value=ex.id;
+      document.getElementById("pNom").value=ex.nom;
+      document.getElementById("pCod").value=ex.cod||c;
+      document.getElementById("pCat").value=ex.cat;
+      document.getElementById("pStk").value=ex.stk;
+      document.getElementById("pCost").value=ex.cost||"";
+      document.getElementById("pPrc").value=ex.prc;
+      document.getElementById("pPromo").value=ex.promo||"";
+      document.getElementById("pDes").value=ex.des||"";
+      document.getElementById("pImg").value=ex.img||"";
+      document.getElementById("bSub").textContent="Actualizar Producto";
+      document.getElementById("pStk").focus();
+      alert("Producto encontrado: "+ex.nom+". Modificá el stock y tocá Actualizar.");
+    }else{
+      document.getElementById("pCod").value=c;
+      document.getElementById("pNom").focus();
+    }
+  }
 }
 function cerrarScanner(){
-  document.getElementById("scanModal").style.display="none";
-  if(html5Qr){html5Qr.stop().then(()=>html5Qr.clear()).catch(()=>{});html5Qr=null;}
+  const m=document.getElementById("scanModal");
+  if(m)m.style.display="none";
+  if(scanTimer){clearInterval(scanTimer);scanTimer=null;}
+  if(scanStream){scanStream.getTracks().forEach(t=>t.stop());scanStream=null;}
 }
+
 
 </script>
 </body>
