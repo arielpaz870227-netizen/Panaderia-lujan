@@ -134,7 +134,11 @@ header{background:var(--azu);color:#fff;padding:12px 14px;border-bottom:4px soli
             <select id="vMetodo" class="inp" onchange="togCliVenta()"><option value="Efectivo">💵 Efectivo</option><option value="Transferencia">📲 Transferencia</option><option value="Fiado">📒 Fiado</option></select>
           </div>
           <select id="vCliente" class="inp"><option value="">Cliente ocasional (o elegir para puntos/fiado)</option></select>
-          <input id="vBusq" class="inp" type="search" placeholder="🔍 Buscar producto o escanear código para agregar..." oninput="drawBusqVenta()">
+          <div style="display:flex;gap:6px;margin-bottom:8px">
+  <input id="vBusq" class="inp" style="margin:0" type="search" placeholder="🔍 Buscar o escanear..." oninput="drawBusqVenta()">
+  <button type="button" class="sbtn" style="background:var(--azu);color:var(--dor);padding:0 12px;font-size:1.1rem" onclick="abrirScanner('venta')">📷</button>
+</div>
+
           <div id="vResBusq" style="max-height:140px;overflow-y:auto;margin-bottom:8px"></div>
           <div id="vItemsBox" style="background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:10px;padding:8px;margin-bottom:8px">
             <small style="color:var(--mut);font-weight:700">Detalle del ticket actual:</small>
@@ -202,7 +206,11 @@ header{background:var(--azu);color:#fff;padding:12px 14px;border-bottom:4px soli
             <input type="hidden" id="pImg">
             <div class="row2">
               <input id="pNom" class="inp" required placeholder="Nombre (ej: Azúcar 1kg)">
-              <input id="pCod" class="inp" placeholder="Código de barras (opcional)">
+              <div style="display:flex;gap:4px">
+  <input id="pCod" class="inp" placeholder="Código barras">
+  <button type="button" class="sbtn" style="background:var(--azu);color:var(--dor);padding:0 10px;margin-bottom:8px;font-size:1.1rem" onclick="abrirScanner('prod')">📷</button>
+</div>
+
             </div>
             <div class="row2">
               <select id="pCat" class="inp"></select>
@@ -620,6 +628,56 @@ function renderAdminAll(){
   
 }
 drawTienda();loadCloud();
+  let html5Qr=null,scanModo="";
+async function abrirScanner(modo){
+  scanModo=modo;
+  document.getElementById("scanModal").style.display="grid";
+  if(!window.Html5Qrcode){
+    await new Promise((ok,err)=>{
+      const s=document.createElement("script");
+      s.src="https://unpkg.com";
+      s.onload=ok;s.onerror=err;
+      document.head.appendChild(s);
+    }).catch(()=>{cerrarScanner();alert("Sin conexión para cargar el lector.");});
+    if(!window.Html5Qrcode)return;
+  }
+  html5Qr=new Html5Qrcode("reader");
+  html5Qr.start({facingMode:"environment"},{fps:10,qrbox:{width:240,height:130}},(cod)=>{
+    cerrarScanner();
+    const c=cod.trim();
+    if(scanModo==="venta"){
+      const p=prods.find(x=>(x.cod||"").trim()===c);
+      if(!p)return alert("Código no encontrado: "+c);
+      if(p.stk<=0)return alert("Sin stock de: "+p.nom);
+      addVentaItem(p.id);
+    }else if(scanModo==="prod"){
+      const ex=prods.find(x=>(x.cod||"").trim()===c);
+      if(ex){
+        document.getElementById("eid").value=ex.id;
+        document.getElementById("pNom").value=ex.nom;
+        document.getElementById("pCod").value=ex.cod||c;
+        document.getElementById("pCat").value=ex.cat;
+        document.getElementById("pStk").value=ex.stk;
+        document.getElementById("pCost").value=ex.cost||"";
+        document.getElementById("pPrc").value=ex.prc;
+        document.getElementById("pPromo").value=ex.promo||"";
+        document.getElementById("pDes").value=ex.des||"";
+        document.getElementById("pImg").value=ex.img||"";
+        document.getElementById("bSub").textContent="Actualizar Producto";
+        document.getElementById("pStk").focus();
+        alert("Producto encontrado: "+ex.nom+". Modificá el stock y tocá Actualizar.");
+      }else{
+        document.getElementById("pCod").value=c;
+        document.getElementById("pNom").focus();
+      }
+    }
+  }).catch(()=>{cerrarScanner();alert("No se pudo abrir la cámara. Verificá los permisos.");});
+}
+function cerrarScanner(){
+  document.getElementById("scanModal").style.display="none";
+  if(html5Qr){html5Qr.stop().then(()=>html5Qr.clear()).catch(()=>{});html5Qr=null;}
+}
+
 </script>
 </body>
 </html>
