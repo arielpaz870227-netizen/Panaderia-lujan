@@ -268,6 +268,14 @@ header{background:var(--azu);color:#fff;padding:12px 14px;border-bottom:4px soli
     <button id="btog" onclick="togCartList()" style="background:none;border:none;color:#fff;font-size:.78rem;text-decoration:underline;cursor:pointer">Ocultar detalle</button>
   </div>
   <div id="clist" class="clist"></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+    <input id="cliPedNom" placeholder="👤 Tu nombre" style="padding:7px 9px;border-radius:8px;border:1px solid #94a3b8;font-size:.82rem">
+    <select id="cliPedTipo" onchange="togTipoEnt()" style="padding:7px 9px;border-radius:8px;border:1px solid #94a3b8;font-size:.82rem;background:#fff">
+      <option value="Retiro en local">🏪 Retiro en el local</option>
+      <option value="Envío a domicilio">🛵 Envío a domicilio</option>
+    </select>
+  </div>
+  <input id="cliPedDir" placeholder="📍 Escribí tu dirección y barrio" style="display:none;width:100%;padding:7px 9px;border-radius:8px;border:1px solid #94a3b8;font-size:.82rem">
   <div class="cfoot">
     <div><strong id="ccnt">0 art.</strong><div id="ctot" style="font-size:.85rem;color:#fde047;font-weight:800">Total: $0</div></div>
     <div style="display:flex;gap:8px">
@@ -276,6 +284,7 @@ header{background:var(--azu);color:#fff;padding:12px 14px;border-bottom:4px soli
     </div>
   </div>
 </div>
+   
 
 <script>
 const DEF_CATS=["Todas","Almacén","Bebidas","Lácteos","Panadería","Artículos de Limpieza"];
@@ -414,14 +423,25 @@ function upCart(){
 }
 
   
+function togTipoEnt(){
+  const esEnvio=document.getElementById("cliPedTipo").value==="Envío a domicilio";
+  document.getElementById("cliPedDir").style.display=esEnvio?"block":"none";
+}
 function sendWsp(){
-  let m="Hola *Panadería Luján*! Quisiera pedir:%0A%0A",t=0;
+  const nom=document.getElementById("cliPedNom").value.trim();
+  const tipo=document.getElementById("cliPedTipo").value;
+  const dir=document.getElementById("cliPedDir").value.trim();
+  if(!nom)return alert("Por favor, escribí tu nombre antes de enviar el pedido.");
+  if(tipo==="Envío a domicilio"&&!dir)return alert("Por favor, escribí tu dirección para el envío.");
+  const entTxt=tipo==="Envío a domicilio"?`Envío a domicilio (${dir})`:"Retiro en el local";
+  let m=`Hola *Panadería Luján*! Quisiera pedir:%0A%0A*Cliente:* ${nom}%0A*Entrega:* ${entTxt}%0A%0A`,t=0;
   cart.forEach(x=>{const s=x.prc*x.qty;t+=s;m+=`• ${x.qty}x ${x.nom} - $${s.toLocaleString("es-AR")}%0A`;});
   m+=`%0A*Total:* $${t.toLocaleString("es-AR")}`;
-  const tel=cfg.wsp.replace(/\D/g,"")
-  window.open(tel?`https://wa.me/${tel}?text=${m}`:`https://wa.me{m}`,"_blank")
+  const tel=cfg.wsp.replace(/\D/g,"");
+  window.open(tel?"https://wa.me"+tel+"?text="+m:"https://wa.me"+m,"_blank");
 }
-function entrarDueno(){
+
+  function entrarDueno(){
   if(document.getElementById("pinIn").value.trim()===cfg.pin){
     document.getElementById("loginBox").style.display="none";
     document.getElementById("adminBox").style.display="block";
