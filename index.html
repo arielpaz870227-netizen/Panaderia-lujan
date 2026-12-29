@@ -35,9 +35,17 @@ header{background:var(--azu);color:#fff;padding:12px 14px;border-bottom:4px soli
 .stk.ok{color:var(--ver)}.stk.no{color:var(--roj)}
 .badd{width:100%;background:var(--cel2);color:#fff;border:none;padding:8px;border-radius:9px;font-weight:800;font-size:.84rem;cursor:pointer}
 .badd:disabled{background:#cbd5e1;color:#64748b;cursor:not-allowed}
-.cbar{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);width:calc(100% - 24px);max-width:560px;background:var(--azu);color:#fff;border:2px solid var(--dor);border-radius:14px;padding:10px 14px;display:none;justify-content:space-between;align-items:center;z-index:120;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+
+  .cbar{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);width:calc(100% - 24px);max-width:560px;background:var(--azu);color:#fff;border:2px solid var(--dor);border-radius:14px;padding:10px 14px;display:none;flex-direction:column;gap:8px;z-index:120;box-shadow:0 8px 24px rgba(0,0,0,.4)}
 .cbar.show{display:flex}
+.clist{max-height:175px;overflow-y:auto;border-bottom:1px solid rgba(255,255,255,.2);padding-bottom:6px;display:flex;flex-direction:column;gap:6px}
+.clist.hide{display:none}
+.citem{display:flex;justify-content:space-between;align-items:center;font-size:.83rem;background:rgba(255,255,255,.08);padding:5px 8px;border-radius:8px;gap:6px}
+.cqty{display:flex;align-items:center;gap:6px}
+.cqty button{background:var(--dor);color:var(--azu);border:none;width:22px;height:22px;border-radius:6px;font-weight:900;cursor:pointer}
+.cfoot{display:flex;justify-content:space-between;align-items:center}
 .bwsp{background:#25D366;color:#052e16;border:none;padding:9px 13px;border-radius:9px;font-weight:800;cursor:pointer;font-size:.85rem}
+
 .atabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px;padding-bottom:4px}
 .atab{background:#e2e8f0;border:none;padding:8px 12px;border-radius:10px;font-weight:800;font-size:.8rem;white-space:nowrap;cursor:pointer;color:var(--azu)}
 .atab.act{background:var(--azu);color:var(--dor)}
@@ -204,12 +212,20 @@ header{background:var(--azu);color:#fff;padding:12px 14px;border-bottom:4px soli
 </div>
 
 <div id="cbar" class="cbar">
-  <div><strong id="ccnt">0 art.</strong><div id="ctot" style="font-size:.82rem;color:#fde047">Total: $0</div></div>
-  <div style="display:flex;gap:8px">
-    <button onclick="cart=[];upCart()" style="background:transparent;border:1px solid #94a3b8;color:#fff;padding:7px 9px;border-radius:9px;cursor:pointer">Vaciar</button>
-    <button class="bwsp" onclick="sendWsp()">Enviar Pedido</button>
+  <div style="display:flex;justify-content:space-between;align-items:center;font-size:.78rem;color:#fde047;font-weight:700">
+    <span>🛒 Tu pedido seleccionado:</span>
+    <button id="btog" onclick="togCartList()" style="background:none;border:none;color:#fff;font-size:.78rem;text-decoration:underline;cursor:pointer">Ocultar detalle</button>
+  </div>
+  <div id="clist" class="clist"></div>
+  <div class="cfoot">
+    <div><strong id="ccnt">0 art.</strong><div id="ctot" style="font-size:.85rem;color:#fde047;font-weight:800">Total: $0</div></div>
+    <div style="display:flex;gap:8px">
+      <button onclick="cart=[];upCart()" style="background:transparent;border:1px solid #94a3b8;color:#fff;padding:7px 9px;border-radius:9px;cursor:pointer">Vaciar</button>
+      <button class="bwsp" onclick="sendWsp()">Enviar Pedido</button>
+    </div>
   </div>
 </div>
+
 <script>
 const DEF_CATS=["Todas","Almacén","Bebidas","Lácteos","Panadería","Artículos de Limpieza"];
 const DEF_PRODS=[
@@ -315,14 +331,36 @@ function addCart(id){
   if(ex){if(ex.qty<p.stk)ex.qty++;}else cart.push({...p,qty:1});
   upCart();
 }
+let cartOpen=true;
+function togCartList(){
+  cartOpen=!cartOpen;
+  document.getElementById("clist").classList.toggle("hide",!cartOpen);
+  document.getElementById("btog").textContent=cartOpen?"Ocultar detalle":"Ver detalle";
+}
+function chgCart(id,delta){
+  const i=cart.findIndex(x=>x.id===id);if(i<0)return;
+  const p=prods.find(x=>x.id===id);
+  cart[i].qty+=delta;
+  if(cart[i].qty<=0)cart.splice(i,1);
+  else if(p&&cart[i].qty>p.stk)cart[i].qty=p.stk;
+  upCart();
+}
 function upCart(){
   const b=document.getElementById("cbar");
-  if(!cart.length){b.classList.remove("show");return;}
+  if(!cart.length){b.classList.remove("show");cartOpen=true;return;}
   const n=cart.reduce((a,x)=>a+x.qty,0),t=cart.reduce((a,x)=>a+x.prc*x.qty,0);
+  document.getElementById("clist").innerHTML=cart.map(x=>`<div class="citem">
+    <div style="flex:1"><b>${x.nom}</b><br><small style="color:#cbd5e1">$${Number(x.prc).toLocaleString("es-AR")} c/u · Sub: $${(x.prc*x.qty).toLocaleString("es-AR")}</small></div>
+    <div class="cqty"><button onclick="chgCart(${x.id},-1)">−</button><span>${x.qty}</span><button onclick="chgCart(${x.id},1)">+</button></div>
+  </div>`).join("");
+  document.getElementById("clist").classList.toggle("hide",!cartOpen);
+  document.getElementById("btog").textContent=cartOpen?"Ocultar detalle":"Ver detalle";
   document.getElementById("ccnt").textContent=`${n} art.`;
   document.getElementById("ctot").textContent=`Total: $${t.toLocaleString("es-AR")}`;
   b.classList.add("show");
 }
+
+  
 function sendWsp(){
   let m="Hola *Panadería Luján*! Quisiera pedir:%0A%0A",t=0;
   cart.forEach(x=>{const s=x.prc*x.qty;t+=s;m+=`• ${x.qty}x ${x.nom} - $${s.toLocaleString("es-AR")}%0A`;});
