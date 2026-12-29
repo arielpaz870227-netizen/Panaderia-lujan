@@ -635,7 +635,8 @@ async function abrirScanner(modo){
   if(!window.Html5Qrcode){
     await new Promise((ok,err)=>{
       const s=document.createElement("script");
-      s.src="https://unpkg.com";
+  s.src="https://unpkg.com" + "/" + "html5-qrcode";
+
       s.onload=ok;s.onerror=err;
       document.head.appendChild(s);
     }).catch(()=>{cerrarScanner();alert("Sin conexión para cargar el lector.");});
