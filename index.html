@@ -59,6 +59,9 @@ header{background:var(--azu);color:#fff;padding:12px 14px;border-bottom:4px soli
 .kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
 .kpi{background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:12px;padding:10px;text-align:center}
 .kpi small{font-size:.72rem;color:var(--mut);font-weight:700;display:block}.kpi strong{font-size:1.15rem;color:var(--azu)}
+ .modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.7);display:none;place-items:center;z-index:200;padding:14px}
+.ticket{background:#fffdf5;border:2px dashed var(--azu);border-radius:12px;padding:16px;width:100%;max-width:340px;font-family:monospace;color:#0f172a}
+ 
 </style>
 </head>
 <body>
@@ -112,13 +115,44 @@ header{background:var(--azu);color:#fff;padding:12px 14px;border-bottom:4px soli
     </div>
 
     <div id="adminBox" style="display:none">
-      <div class="atabs">
-        <button class="atab act" onclick="verPanel('Caja',this)">💵 Caja y Ventas</button>
-        <button class="atab" onclick="verPanel('Prods',this)">📦 Productos y Cat.</button>
+            <div class="atabs">
+        <button class="atab act" onclick="verPanel('Ventas',this)">🛒 Ventas</button>
+        <button class="atab" onclick="verPanel('CajaRep',this)">💵 Caja y Reportes</button>
+        <button class="atab" onclick="verPanel('Prods',this)">📦 Productos y Stock</button>
         <button class="atab" onclick="verPanel('Fiados',this)">📒 Fiados y Premios</button>
-        <button class="atab" onclick="verPanel('Rep',this)">📊 Reportes y Ajustes</button>
+        <button class="atab" onclick="verPanel('Ajustes',this)">⚙️ Ajustes</button>
       </div>
-      <div id="pCaja" class="apanel act">
+
+      <div id="pVentas" class="apanel act">
+        <div class="box">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <h3 style="color:var(--azu)">🛒 Nueva Venta</h3>
+            <span id="cajaAviso" style="font-size:.75rem;font-weight:800;padding:3px 8px;border-radius:99px"></span>
+          </div>
+          <div class="row2">
+            <select id="vCanal" class="inp"><option value="Mostrador">🏪 Venta Mostrador</option><option value="Virtual">📱 Venta Virtual</option></select>
+            <select id="vMetodo" class="inp" onchange="togCliVenta()"><option value="Efectivo">💵 Efectivo</option><option value="Transferencia">📲 Transferencia</option><option value="Fiado">📒 Fiado</option></select>
+          </div>
+          <select id="vCliente" class="inp"><option value="">Cliente ocasional (o elegir para puntos/fiado)</option></select>
+          <input id="vBusq" class="inp" type="search" placeholder="🔍 Buscar producto o escanear código para agregar..." oninput="drawBusqVenta()">
+          <div id="vResBusq" style="max-height:140px;overflow-y:auto;margin-bottom:8px"></div>
+          <div id="vItemsBox" style="background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:10px;padding:8px;margin-bottom:8px">
+            <small style="color:var(--mut);font-weight:700">Detalle del ticket actual:</small>
+            <div id="vItemsList" style="margin-top:4px"></div>
+          </div>
+          <div class="row2">
+            <input id="vDesc" class="inp" placeholder="Concepto manual (opcional)">
+            <input id="vMonto" class="inp" type="number" step="any" placeholder="Total a cobrar ($)">
+          </div>
+          <button class="bpri" onclick="registrarVenta()">✅ Cobrar y Generar Ticket</button>
+        </div>
+        <div class="box">
+          <h4 style="margin-bottom:8px;color:var(--azu)">🧾 Últimas ventas de hoy (tocar para ver ticket)</h4>
+          <div id="listaVentasHoy"></div>
+        </div>
+      </div>
+
+      <div id="pCajaRep" class="apanel">
         <div class="box">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
             <h3 style="color:var(--azu)">💵 Control de Caja Diaria</h3>
@@ -126,30 +160,32 @@ header{background:var(--azu);color:#fff;padding:12px 14px;border-bottom:4px soli
           </div>
           <div class="kpi-grid">
             <div class="kpi"><small>Monto Inicial</small><strong id="kIni">$0</strong></div>
-            <div class="kpi"><small>Ventas Hoy</small><strong id="kVen">$0</strong></div>
-            <div class="kpi"><small>Total en Caja</small><strong id="kTot" style="color:var(--ver)">$0</strong></div>
-            <div class="kpi"><small>Cant. Ventas</small><strong id="kCnt">0</strong></div>
+            <div class="kpi"><small>Efectivo en Caja</small><strong id="kTot" style="color:var(--ver)">$0</strong></div>
+            <div class="kpi"><small>💵 Ventas Efectivo</small><strong id="kEf">$0</strong></div>
+            <div class="kpi"><small>📲 Ventas Transf.</small><strong id="kTr">$0</strong></div>
+            <div class="kpi"><small>📒 Ventas Fiado</small><strong id="kFi" style="color:var(--roj)">$0</strong></div>
+            <div class="kpi"><small>📈 Ganancia Est. Hoy</small><strong id="kGan">$0</strong></div>
           </div>
           <div id="boxAbrir" style="display:none">
             <input id="montoIniIn" class="inp" type="number" placeholder="Efectivo inicial en caja ($)">
             <button class="bpri" onclick="abrirCaja()">🟢 Abrir Caja del Día</button>
           </div>
-          <div id="boxVenta" style="display:none">
-            <h4 style="font-size:.9rem;margin-bottom:6px;color:var(--azu)">+ Registrar Venta Rápida en Mostrador</h4>
-            <div class="row2">
-              <input id="vDesc" class="inp" placeholder="Detalle (ej: 1kg pan + facturas)">
-              <input id="vMonto" class="inp" type="number" placeholder="Monto ($)">
-            </div>
-            <div class="row2">
-              <select id="vMetodo" class="inp"><option>Efectivo</option><option>Transferencia / QR</option><option>Fiado (Cuenta)</option></select>
-              <select id="vCliente" class="inp"><option value="">Cliente ocasional</option></select>
-            </div>
-            <button class="bpri" onclick="registrarVenta()">✅ Sumar Venta a Caja</button>
-            <button onclick="cerrarCaja()" style="width:100%;margin-top:8px;padding:9px;border-radius:10px;border:1.5px solid var(--roj);background:#fee2e2;color:var(--roj);font-weight:800;cursor:pointer">🔴 Cerrar Caja y Guardar Resumen</button>
+          <div id="boxCerrar" style="display:none">
+            <button onclick="cerrarCaja()" style="width:100%;padding:10px;border-radius:10px;border:1.5px solid var(--roj);background:#fee2e2;color:var(--roj);font-weight:800;cursor:pointer">🔴 Cerrar Caja y Guardar Resumen del Día</button>
           </div>
         </div>
-        <div class="box"><h4 style="margin-bottom:8px;color:var(--azu)">Últimas ventas de hoy</h4><div id="listaVentasHoy"></div></div>
+        <div class="box">
+          <h3 style="color:var(--azu);margin-bottom:8px">📊 Reportes de Ventas</h3>
+          <div class="kpi-grid" style="grid-template-columns:1fr 1fr 1fr">
+            <div class="kpi"><small>Hoy</small><strong id="rHoy">$0</strong></div>
+            <div class="kpi"><small>7 Días (Sem.)</small><strong id="rSem">$0</strong></div>
+            <div class="kpi"><small>30 Días (Mes)</small><strong id="rMes">$0</strong></div>
+          </div>
+          <h4 style="font-size:.88rem;margin:8px 0;color:var(--azu)">Historial de Cierres de Caja</h4>
+          <div id="listaCierres"></div>
+        </div>
       </div>
+
 
       <div id="pProds" class="apanel">
         <div class="box">
@@ -202,17 +238,7 @@ header{background:var(--azu);color:#fff;padding:12px 14px;border-bottom:4px soli
           <div id="listaClientes" style="margin-top:10px"></div>
         </div>
       </div>
-
-      <div id="pRep" class="apanel">
-        <div class="box">
-          <h3 style="color:var(--azu);margin-bottom:8px">📊 Reporte de Ventas</h3>
-          <div class="kpi-grid">
-            <div class="kpi"><small>Últimos 7 días (Semanal)</small><strong id="rSem">$0</strong></div>
-            <div class="kpi"><small>Últimos 30 días (Mensual)</small><strong id="rMes">$0</strong></div>
-          </div>
-          <h4 style="font-size:.88rem;margin:8px 0;color:var(--azu)">Historial de Cierres de Caja</h4>
-          <div id="listaCierres"></div>
-        </div>
+      <div id="pAjustes" class="apanel">
         <div class="box">
           <h3 style="color:var(--azu);margin-bottom:8px">⚙️ Ajustes de Panadería Luján</h3>
           <input id="cWsp" class="inp" placeholder="WhatsApp pedidos (ej: 5493811234567)">
@@ -224,6 +250,18 @@ header{background:var(--azu);color:#fff;padding:12px 14px;border-bottom:4px soli
   </div>
 </div>
 
+<div id="ticketModal" class="modal-bg" onclick="if(event.target===this)this.style.display='none'">
+  <div class="ticket">
+    <div id="ticketBody"></div>
+    <div class="row2" style="margin-top:12px">
+      <button class="bpri" style="margin:0;padding:8px;font-size:.82rem" onclick="window.print()">🖨️ Imprimir</button>
+      <button class="bwsp" style="padding:8px;font-size:.82rem" onclick="wspTicket()">📲 WhatsApp</button>
+    </div>
+    <button onclick="document.getElementById('ticketModal').style.display='none'" style="width:100%;margin-top:6px;padding:7px;border:1px solid #94a3b8;background:#f1f5f9;border-radius:8px;font-weight:700;cursor:pointer">Cerrar</button>
+  </div>
+</div>
+
+      
 <div id="cbar" class="cbar">
   <div style="display:flex;justify-content:space-between;align-items:center;font-size:.78rem;color:#fde047;font-weight:700">
     <span>🛒 Tu pedido seleccionado:</span>
@@ -397,20 +435,74 @@ function verPanel(p,btn){
   document.querySelectorAll(".atab").forEach(x=>x.classList.remove("act"));
   document.getElementById("p"+p).classList.add("act");btn.classList.add("act");renderAdminAll();
 }
+let vCarrito=[],ultTicket=null;
+function togCliVenta(){
+  document.getElementById("vCliente").style.borderColor=document.getElementById("vMetodo").value==="Fiado"?"var(--roj)":"#cbd5e1";
+}
+function drawBusqVenta(){
+  const q=document.getElementById("vBusq").value.toLowerCase().trim(),res=document.getElementById("vResBusq");
+  if(!q){res.innerHTML="";return;}
+  const list=prods.filter(p=>p.stk>0&&(p.nom.toLowerCase().includes(q)||(p.cod||"").toLowerCase().includes(q)));
+  res.innerHTML=list.slice(0,6).map(p=>`<div class="item-row" style="padding:5px 0"><span><b>${p.nom}</b> ($${p.prc}) <small>Stk:${p.stk}</small></span><button class="sbtn" style="background:var(--cel2);color:#fff" onclick="addVentaItem(${p.id})">+ Sumar</button></div>`).join("")||"<small>Sin stock.</small>";
+}
+function addVentaItem(id){
+  const p=prods.find(x=>x.id===id);if(!p||p.stk<=0)return;
+  const ex=vCarrito.find(x=>x.id===id);
+  if(ex){if(ex.qty<p.stk)ex.qty++;}else vCarrito.push({id:p.id,nom:p.nom,prc:Number(p.prc),cost:Number(p.cost)||0,qty:1});
+  document.getElementById("vBusq").value="";document.getElementById("vResBusq").innerHTML="";upVentaItems();
+}
+function chgVentaItem(id,d){
+  const i=vCarrito.findIndex(x=>x.id===id);if(i<0)return;
+  const p=prods.find(x=>x.id===id);vCarrito[i].qty+=d;
+  if(vCarrito[i].qty<=0)vCarrito.splice(i,1);else if(p&&vCarrito[i].qty>p.stk)vCarrito[i].qty=p.stk;
+  upVentaItems();
+}
+function upVentaItems(){
+  const box=document.getElementById("vItemsList");
+  if(!vCarrito.length){box.innerHTML="<small style='color:var(--mut)'>Ningún producto agregado.</small>";document.getElementById("vMonto").value="";return;}
+  box.innerHTML=vCarrito.map(x=>`<div class="item-row" style="padding:4px 0"><span>${x.qty}x ${x.nom} ($${(x.prc*x.qty).toLocaleString("es-AR")})</span><div><button class="sbtn" onclick="chgVentaItem(${x.id},-1)">−</button> <button class="sbtn" onclick="chgVentaItem(${x.id},1)">+</button></div></div>`).join("");
+  document.getElementById("vMonto").value=vCarrito.reduce((a,x)=>a+x.prc*x.qty,0);
+}
 function abrirCaja(){caja={abierta:true,inicial:Number(document.getElementById("montoIniIn").value)||0,ventas:[],fecha:new Date().toLocaleDateString("es-AR")};saveAll();renderAdminAll();}
 function registrarVenta(){
-  const m=Number(document.getElementById("vMonto").value);if(!m||m<=0)return alert("Ingresá un monto válido");
-  const desc=document.getElementById("vDesc").value.trim()||"Venta mostrador",met=document.getElementById("vMetodo").value,cid=Number(document.getElementById("vCliente").value);
-  caja.ventas.unshift({id:Date.now(),desc,monto:m,met,hora:new Date().toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit"}),ts:Date.now()});
-  if(cid){const cl=clientes.find(x=>x.id===cid);if(cl){cl.puntos=(cl.puntos||0)+1;if(met==="Fiado (Cuenta)")cl.deuda=(cl.deuda||0)+m;}}
-  document.getElementById("vDesc").value="";document.getElementById("vMonto").value="";saveAll();renderAdminAll();
+  if(!caja.abierta)return alert("Primero abrí la caja en 'Caja y Reportes'.");
+  const m=Number(document.getElementById("vMonto").value);if(!m||m<=0)return alert("Ingresá un monto o agregá productos.");
+  const canal=document.getElementById("vCanal").value,met=document.getElementById("vMetodo").value,cid=Number(document.getElementById("vCliente").value);
+  if(met==="Fiado"&&!cid)return alert("Para vender Fiado elegí un cliente de la lista.");
+  let costoTot=0;
+  vCarrito.forEach(item=>{const p=prods.find(x=>x.id===item.id);if(p){p.stk=Math.max(0,p.stk-item.qty);costoTot+=(Number(p.cost)||0)*item.qty;}});
+  const desc=document.getElementById("vDesc").value.trim()||(vCarrito.length?vCarrito.map(x=>`${x.qty}x ${x.nom}`).join(", "):`Venta ${canal}`);
+  const ahora=new Date(),fecha=ahora.toLocaleDateString("es-AR"),hora=ahora.toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit"});
+  const cliObj=cid?clientes.find(x=>x.id===cid):null;
+  const venta={id:Date.now(),desc,items:[...vCarrito],monto:m,costo:costoTot,canal,met,cliente:cliObj?cliObj.nom:"Ocasional",fecha,hora,ts:Date.now()};
+  caja.ventas.unshift(venta);
+  if(cliObj){cliObj.puntos=(cliObj.puntos||0)+1;if(met==="Fiado")cliObj.deuda=(cliObj.deuda||0)+m;}
+  vCarrito=[];upVentaItems();document.getElementById("vDesc").value="";document.getElementById("vMonto").value="";
+  saveAll();drawTienda();renderAdminAll();verTicket(venta.id);
+}
+function verTicket(id){
+  const v=caja.ventas.find(x=>x.id===id);if(!v)return;ultTicket=v;
+  const det=v.items&&v.items.length?v.items.map(x=>`<div style="display:flex;justify-content:space-between"><span>${x.qty}x ${x.nom}</span><span>$${(x.prc*x.qty).toLocaleString("es-AR")}</span></div>`).join(""):`<div>${v.desc}</div>`;
+  document.getElementById("ticketBody").innerHTML=`<div style="text-align:center;border-bottom:1px dashed #64748b;padding-bottom:8px;margin-bottom:8px"><b style="font-size:1.05rem">PANADERÍA LUJÁN</b><br><small>Ticket #${String(v.id).slice(-5)}</small><br><small>Fecha: ${v.fecha} · Hora: ${v.hora}</small></div><div style="font-size:.8rem;margin-bottom:8px">Canal: <b>${v.canal||"Mostrador"}</b> · Pago: <b>${v.met}</b><br>Cliente: <b>${v.cliente||"Ocasional"}</b></div><div style="border-top:1px dashed #64748b;border-bottom:1px dashed #64748b;padding:8px 0;margin-bottom:8px;font-size:.82rem">${det}</div><div style="display:flex;justify-content:space-between;font-size:1.05rem;font-weight:900"><span>TOTAL:</span><span>$${Number(v.monto).toLocaleString("es-AR")}</span></div>`;
+  document.getElementById("ticketModal").style.display="grid";
+}
+function wspTicket(){
+  if(!ultTicket)return;const v=ultTicket;
+  let m=`*TICKET PANADERÍA LUJÁN*%0AFecha: ${v.fecha} - ${v.hora}%0ACanal: ${v.canal||"Mostrador"} | Pago: ${v.met}%0A%0A`;
+  if(v.items&&v.items.length)v.items.forEach(x=>{m+=`• ${x.qty}x ${x.nom}: $${(x.prc*x.qty).toLocaleString("es-AR")}%0A`;});else m+=`• ${v.desc}%0A`;
+  m+=`%0A*TOTAL: $${Number(v.monto).toLocaleString("es-AR")}*`;
+  window.open("https://wa.me"+m,"_blank");
 }
 function cerrarCaja(){
   if(!confirm("¿Cerrar la caja de hoy y guardar el resumen?"))return;
-  const ven=caja.ventas.filter(v=>v.met!=="Fiado (Cuenta)").reduce((a,v)=>a+v.monto,0);
-  cierres.unshift({fecha:caja.fecha||new Date().toLocaleDateString("es-AR"),inicial:caja.inicial,ventas:ven,total:caja.inicial+ven,cant:caja.ventas.length,ts:Date.now()});
+  const ef=caja.ventas.filter(v=>v.met==="Efectivo").reduce((a,v)=>a+v.monto,0);
+  const tr=caja.ventas.filter(v=>v.met==="Transferencia"||v.met==="Transferencia / QR").reduce((a,v)=>a+v.monto,0);
+  const fi=caja.ventas.filter(v=>v.met==="Fiado"||v.met==="Fiado (Cuenta)").reduce((a,v)=>a+v.monto,0);
+  cierres.unshift({fecha:caja.fecha||new Date().toLocaleDateString("es-AR"),inicial:caja.inicial,ef,tr,fi,ventas:ef+tr+fi,totalEf:caja.inicial+ef,cant:caja.ventas.length,ts:Date.now()});
   caja={abierta:false,inicial:0,ventas:[]};saveAll();renderAdminAll();alert("¡Caja cerrada!");
 }
+
+  
 function agregarCat(){const c=document.getElementById("nuevaCatIn").value.trim();if(c&&!cats.includes(c)){cats.push(c);document.getElementById("nuevaCatIn").value="";saveAll();drawTienda();renderAdminAll()  ;}}
                                                 let bajas=JSON.parse(localStorage.getItem("pl2_bajas"))||[];
 function procesarFoto(inp){
@@ -476,11 +568,21 @@ function guardarAjustes(){const p=document.getElementById("cPin").value.trim();i
 function renderAdminAll(){
   const est=document.getElementById("cajaEstado");est.textContent=caja.abierta?"🟢 Caja Abierta":"🔴 Caja Cerrada";
   est.style.background=caja.abierta?"#dcfce7":"#fee2e2";est.style.color=caja.abierta?"#15803d":"#dc2626";
-  document.getElementById("boxAbrir").style.display=caja.abierta?"none":"block";document.getElementById("boxVenta").style.display=caja.abierta?"block":"none";
-  const venEf=caja.ventas.filter(v=>v.met!=="Fiado (Cuenta)").reduce((a,v)=>a+v.monto,0);
-  document.getElementById("kIni").textContent="$"+caja.inicial.toLocaleString("es-AR");document.getElementById("kVen").textContent="$"+venEf.toLocaleString("es-AR");
-  document.getElementById("kTot").textContent="$"+(caja.inicial+venEf).toLocaleString("es-AR");document.getElementById("kCnt").textContent=caja.ventas.length;
-  document.getElementById("listaVentasHoy").innerHTML=caja.ventas.map(v=>`<div class="item-row"><div><b>${v.desc}</b> <small>(${v.hora} · ${v.met})</small></div><b>$${v.monto.toLocaleString("es-AR")}</b></div>`).join("")||"<small>Sin ventas aún hoy.</small>";
+  const av=document.getElementById("cajaAviso");if(av){av.textContent=caja.abierta?"🟢 Caja Abierta":"🔴 Abrí caja primero";av.style.background=caja.abierta?"#dcfce7":"#fee2e2";av.style.color=caja.abierta?"#15803d":"#dc2626";}
+  document.getElementById("boxAbrir").style.display=caja.abierta?"none":"block";
+  document.getElementById("boxCerrar").style.display=caja.abierta?"block":"none";
+  const ef=caja.ventas.filter(v=>v.met==="Efectivo").reduce((a,v)=>a+v.monto,0);
+  const tr=caja.ventas.filter(v=>v.met==="Transferencia"||v.met==="Transferencia / QR").reduce((a,v)=>a+v.monto,0);
+  const fi=caja.ventas.filter(v=>v.met==="Fiado"||v.met==="Fiado (Cuenta)").reduce((a,v)=>a+v.monto,0);
+  const totHoy=ef+tr+fi,costHoy=caja.ventas.reduce((a,v)=>a+(Number(v.costo)||0),0);
+  document.getElementById("kIni").textContent="$"+caja.inicial.toLocaleString("es-AR");
+  document.getElementById("kTot").textContent="$"+(caja.inicial+ef).toLocaleString("es-AR");
+  document.getElementById("kEf").textContent="$"+ef.toLocaleString("es-AR");
+  document.getElementById("kTr").textContent="$"+tr.toLocaleString("es-AR");
+  document.getElementById("kFi").textContent="$"+fi.toLocaleString("es-AR");
+  document.getElementById("kGan").textContent="$"+(totHoy-costHoy).toLocaleString("es-AR");
+  document.getElementById("listaVentasHoy").innerHTML=caja.ventas.map(v=>`<div class="item-row" style="cursor:pointer" onclick="verTicket(${v.id})"><div><b>${v.desc}</b><br><small>${v.hora} · ${v.canal||"Mostrador"} · <b>${v.met}</b></small></div><b>$${Number(v.monto).toLocaleString("es-AR")} 🧾</b></div>`).join("")||"<small>Sin ventas aún hoy.</small>";
+
   document.getElementById("pCat").innerHTML=cats.filter(c=>c!=="Todas").map(c=>`<option>${c}</option>`).join("");
     document.getElementById("listaAdminProds").innerHTML=prods.map(p=>{
     const c=Number(p.cost)||0,gan=Number(p.prc)-c;
@@ -490,9 +592,13 @@ function renderAdminAll(){
   document.getElementById("vCliente").innerHTML='<option value="">Cliente ocasional</option>'+clientes.map(c=>`<option value="${c.id}">${c.nom}</option>`).join("");
   document.getElementById("listaClientes").innerHTML=clientes.map(c=>`<div class="item-row"><div><b>${c.nom}</b><br><small>Fiado: <b style="color:${c.deuda>0?"var(--roj)":"var(--ver)"}">$${c.deuda}</b> · ⭐ ${c.puntos} pts</small></div><div>${c.deuda>0?`<button class="sbtn" style="background:#dcfce7" onclick="abonarDeuda(${c.id})">Cobrar</button>`:""} ${c.puntos>=10?`<button class="sbtn" style="background:var(--dor)" onclick="canjearPremio(${c.id})">🎁 Premio</button>`:""}</div></div>`).join("")||"<small>Sin clientes cargados.</small>";
   const ahora=Date.now(),sem=7*864e5,mes=30*864e5;
-  document.getElementById("rSem").textContent="$"+(cierres.filter(x=>ahora-x.ts<=sem).reduce((a,x)=>a+x.ventas,0)+venEf).toLocaleString("es-AR");
-  document.getElementById("rMes").textContent="$"+(cierres.filter(x=>ahora-x.ts<=mes).reduce((a,x)=>a+x.ventas,0)+venEf).toLocaleString("es-AR");
-  document.getElementById("listaCierres").innerHTML=cierres.map(c=>`<div class="item-row"><div><b>${c.fecha}</b> (${c.cant} ventas)</div><b>$${c.ventas.toLocaleString("es-AR")}</b></div>`).join("")||"<small>Aún no hay cierres guardados.</small>";
+  document.getElementById("rHoy").textContent="$"+totHoy.toLocaleString("es-AR");
+  document.getElementById("rSem").textContent="$"+(cierres.filter(x=>ahora-x.ts<=sem).reduce((a,x)=>a+x.ventas,0)+totHoy).toLocaleString("es-AR");
+  document.getElementById("rMes").textContent="$"+(cierres.filter(x=>ahora-x.ts<=mes).reduce((a,x)=>a+x.ventas,0)+totHoy).toLocaleString("es-AR");
+  document.getElementById("listaCierres").innerHTML=cierres.map(c=>`<div class="item-row"><div><b>${c.fecha}</b> (${c.cant} ventas)<br><small>Ef: $${(c.ef||0).toLocaleString("es-AR")} · Tr: $${(c.tr||0).toLocaleString("es-AR")} · Fi: $${(c.fi||0).toLocaleString("es-AR")}</small></div><b>$${c.ventas.toLocaleString("es-AR")}</b></div>`).join("")||"<small>Aún no hay cierres guardados.</small>";
+
+
+  
 }
 drawTienda();loadCloud();
 </script>
