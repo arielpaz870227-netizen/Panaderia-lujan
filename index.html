@@ -26,6 +26,8 @@ header{background:var(--azu);color:#fff;padding:12px 14px;border-bottom:4px soli
 .cat.act{background:var(--azu);color:#fff;border-color:var(--dor)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px}
 .card{background:#fff;border:2px solid var(--azu);border-radius:14px;box-shadow:0 4px 12px rgba(16,37,66,.14);display:flex;flex-direction:column;justify-content:space-between;padding:11px;position:relative}
+  .cimg{width:100%;height:120px;object-fit:cover;border-radius:9px;margin-bottom:7px;border:1px solid #e2e8f0}
+
 .promo-tag{position:absolute;top:-8px;right:8px;background:var(--dor);color:var(--azu);font-size:.68rem;font-weight:900;padding:2px 7px;border-radius:6px;border:1px solid var(--azu)}
 .tcat{font-size:.66rem;font-weight:800;text-transform:uppercase;color:#0369a1;margin-bottom:3px}
 .card h3{font-size:.98rem;color:var(--azu);line-height:1.2;margin-bottom:4px}
@@ -161,7 +163,11 @@ header{background:var(--azu);color:#fff;padding:12px 14px;border-bottom:4px soli
           <h3 style="color:var(--azu);margin-bottom:8px">📦 Cargar / Editar Producto</h3>
           <form onsubmit="guardarProd(event)">
             <input type="hidden" id="eid">
-            <input id="pNom" class="inp" required placeholder="Nombre (ej: Azúcar 1kg, Pan Francés)">
+            <input type="hidden" id="pImg">
+            <div class="row2">
+              <input id="pNom" class="inp" required placeholder="Nombre (ej: Azúcar 1kg)">
+              <input id="pCod" class="inp" placeholder="Código de barras (opcional)">
+            </div>
             <div class="row2">
               <select id="pCat" class="inp"></select>
               <input id="pStk" class="inp" type="number" required placeholder="Stock disponible (ej: 15)">
@@ -174,6 +180,8 @@ header{background:var(--azu);color:#fff;padding:12px 14px;border-bottom:4px soli
               <input id="pPromo" class="inp" placeholder="Promo/Descuento (ej: 10% OFF)">
               <input id="pDes" class="inp" placeholder="Detalle opcional (marca, peso)">
             </div>
+            <label style="display:block;font-size:.8rem;font-weight:700;color:var(--azu);margin-bottom:4px">📷 Foto del producto (galería o cámara):</label>
+            <input id="pImgFile" class="inp" type="file" accept="image/*" onchange="procesarFoto(this)">
             <button id="bSub" class="bpri" type="submit">Guardar Producto</button>
           </form>
 
@@ -318,17 +326,20 @@ function saveAll(){
 }
 
 function copiarLink(){navigator.clipboard.writeText(window.location.href);alert("¡Enlace copiado!");}
-function drawTienda(){
+
+  function drawTienda(){
   document.getElementById("cats").innerHTML=cats.map(c=>`<button class="cat ${c===actCat?"act":""}" onclick="actCat='${c}';drawTienda()">${c}</button>`).join("");
   const q=document.getElementById("q").value.toLowerCase().trim();
-  const list=prods.filter(p=>(actCat==="Todas"||p.cat===actCat)&&(p.nom.toLowerCase().includes(q)||(p.des||"").toLowerCase().includes(q)));
+  const list=prods.filter(p=>(actCat==="Todas"||p.cat===actCat)&&(p.nom.toLowerCase().includes(q)||(p.des||"").toLowerCase().includes(q)||(p.cod||"").toLowerCase().includes(q)));
   document.getElementById("grid").innerHTML=list.length?list.map(p=>`<div class="card">
     ${p.promo?`<span class="promo-tag">🔥 ${p.promo}</span>`:""}
-    <div><div class="tcat">${p.cat}</div><h3>${p.nom}</h3>${p.des?`<p>${p.des}</p>`:""}</div>
+    <div>${p.img?`<img class="cimg" src="${p.img}" alt="${p.nom}">`:""}<div class="tcat">${p.cat}</div><h3>${p.nom}</h3>${p.des?`<p>${p.des}</p>`:""}</div>
     <div><div class="prc">$${Number(p.prc).toLocaleString("es-AR")}</div>
     <div class="stk ${p.stk>0?"ok":"no"}">${p.stk>0?"Disponible: "+p.stk:"Sin stock"}</div>
     <button class="badd" ${p.stk<=0?"disabled":""} onclick="addCart(${p.id})">+ Agregar</button></div>
   </div>`).join(""):'<div class="box" style="grid-column:1/-1;text-align:center">No hay productos en esta categoría.</div>';
+}
+
 }
 function addCart(id){
   const p=prods.find(x=>x.id===id);if(!p||p.stk<=0)return;
@@ -402,29 +413,48 @@ function cerrarCaja(){
 }
 function agregarCat(){const c=document.getElementById("nuevaCatIn").value.trim();if(c&&!cats.includes(c)){cats.push(c);document.getElementById("nuevaCatIn").value="";saveAll();drawTienda();renderAdminAll()  ;}}
                                                 let bajas=JSON.parse(localStorage.getItem("pl2_bajas"))||[];
+function procesarFoto(inp){
+  const f=inp.files&&inp.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=e=>{
+    const im=new Image();
+    im.onload=()=>{
+      const c=document.createElement("canvas"),max=260;
+      let w=im.width,h=im.height;
+      if(w>h){if(w>max){h=Math.round(h*max/w);w=max;}}else{if(h>max){w=Math.round(w*max/h);h=max;}}
+      c.width=w;c.height=h;c.getContext("2d").drawImage(im,0,0,w,h);
+      document.getElementById("pImg").value=c.toDataURL("image/jpeg",0.7);
+    };
+    im.src=e.target.result;
+  };
+  r.readAsDataURL(f);
+}
 function guardarProd(e){
   e.preventDefault();const eid=document.getElementById("eid").value;
   const obj={
     id:eid?Number(eid):Date.now(),
     nom:document.getElementById("pNom").value.trim(),
+    cod:document.getElementById("pCod").value.trim(),
     cat:document.getElementById("pCat").value,
     stk:Number(document.getElementById("pStk").value),
     cost:Number(document.getElementById("pCost").value)||0,
     prc:Number(document.getElementById("pPrc").value),
     promo:document.getElementById("pPromo").value.trim(),
-    des:document.getElementById("pDes").value.trim()
+    des:document.getElementById("pDes").value.trim(),
+    img:document.getElementById("pImg").value.trim()
   };
   if(eid){const i=prods.findIndex(x=>x.id===Number(eid));if(i>-1)prods[i]=obj;}else prods.unshift(obj);
-  e.target.reset();document.getElementById("eid").value="";document.getElementById("bSub").textContent="Guardar Producto";saveAll();drawTienda();renderAdminAll();
+  e.target.reset();document.getElementById("eid").value="";document.getElementById("pImg").value="";document.getElementById("bSub").textContent="Guardar Producto";saveAll();drawTienda();renderAdminAll();
 }
 function edProd(id){
   const p=prods.find(x=>x.id===id);if(!p)return;
-  document.getElementById("eid").value=p.id;document.getElementById("pNom").value=p.nom;document.getElementById("pCat").value=p.cat;
-  document.getElementById("pStk").value=p.stk;document.getElementById("pCost").value=p.cost||"";document.getElementById("pPrc").value=p.prc;
-  document.getElementById("pPromo").value=p.promo||"";document.getElementById("pDes").value=p.des||"";
-  document.getElementById("bSub").textContent="Actualizar Producto";
+  document.getElementById("eid").value=p.id;document.getElementById("pNom").value=p.nom;document.getElementById("pCod").value=p.cod||"";
+  document.getElementById("pCat").value=p.cat;document.getElementById("pStk").value=p.stk;document.getElementById("pCost").value=p.cost||"";
+  document.getElementById("pPrc").value=p.prc;document.getElementById("pPromo").value=p.promo||"";document.getElementById("pDes").value=p.des||"";
+  document.getElementById("pImg").value=p.img||"";document.getElementById("bSub").textContent="Actualizar Producto";
 }
-function bajaStock(id){
+
+  function bajaStock(id){
   const p=prods.find(x=>x.id===id);if(!p||p.stk<=0)return alert("Este producto no tiene stock disponible.");
   const cant=Number(prompt(`Descontar stock de: ${p.nom} (Actual: ${p.stk})\n¿Cuántas unidades querés descontar?`));
   if(!cant||cant<=0)return;
