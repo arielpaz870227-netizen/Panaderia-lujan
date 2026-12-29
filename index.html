@@ -167,12 +167,17 @@ header{background:var(--azu);color:#fff;padding:12px 14px;border-bottom:4px soli
               <input id="pStk" class="inp" type="number" required placeholder="Stock disponible (ej: 15)">
             </div>
             <div class="row2">
-              <input id="pPrc" class="inp" type="number" required placeholder="Precio normal ($)">
-              <input id="pPromo" class="inp" placeholder="Promo/Descuento (ej: 10% OFF)">
+              <input id="pCost" class="inp" type="number" step="any" placeholder="Precio de costo ($)">
+              <input id="pPrc" class="inp" type="number" step="any" required placeholder="Precio de venta ($)">
             </div>
-            <input id="pDes" class="inp" placeholder="Detalle opcional (marca, peso, sabor)">
+            <div class="row2">
+              <input id="pPromo" class="inp" placeholder="Promo/Descuento (ej: 10% OFF)">
+              <input id="pDes" class="inp" placeholder="Detalle opcional (marca, peso)">
+            </div>
             <button id="bSub" class="bpri" type="submit">Guardar Producto</button>
           </form>
+
+          
           <div id="listaAdminProds" style="margin-top:12px"></div>
         </div>
       </div>
@@ -395,20 +400,45 @@ function cerrarCaja(){
   cierres.unshift({fecha:caja.fecha||new Date().toLocaleDateString("es-AR"),inicial:caja.inicial,ventas:ven,total:caja.inicial+ven,cant:caja.ventas.length,ts:Date.now()});
   caja={abierta:false,inicial:0,ventas:[]};saveAll();renderAdminAll();alert("¡Caja cerrada!");
 }
-function agregarCat(){const c=document.getElementById("nuevaCatIn").value.trim();if(c&&!cats.includes(c)){cats.push(c);document.getElementById("nuevaCatIn").value="";saveAll();drawTienda();renderAdminAll();}}
+function agregarCat(){const c=document.getElementById("nuevaCatIn").value.trim();if(c&&!cats.includes(c)){cats.push(c);document.getElementById("nuevaCatIn").value="";saveAll();drawTienda();renderAdminAll()  ;}}
+                                                let bajas=JSON.parse(localStorage.getItem("pl2_bajas"))||[];
 function guardarProd(e){
   e.preventDefault();const eid=document.getElementById("eid").value;
-  const obj={id:eid?Number(eid):Date.now(),nom:document.getElementById("pNom").value.trim(),cat:document.getElementById("pCat").value,stk:Number(document.getElementById("pStk").value),prc:Number(document.getElementById("pPrc").value),promo:document.getElementById("pPromo").value.trim(),des:document.getElementById("pDes").value.trim()};
+  const obj={
+    id:eid?Number(eid):Date.now(),
+    nom:document.getElementById("pNom").value.trim(),
+    cat:document.getElementById("pCat").value,
+    stk:Number(document.getElementById("pStk").value),
+    cost:Number(document.getElementById("pCost").value)||0,
+    prc:Number(document.getElementById("pPrc").value),
+    promo:document.getElementById("pPromo").value.trim(),
+    des:document.getElementById("pDes").value.trim()
+  };
   if(eid){const i=prods.findIndex(x=>x.id===Number(eid));if(i>-1)prods[i]=obj;}else prods.unshift(obj);
   e.target.reset();document.getElementById("eid").value="";document.getElementById("bSub").textContent="Guardar Producto";saveAll();drawTienda();renderAdminAll();
 }
 function edProd(id){
   const p=prods.find(x=>x.id===id);if(!p)return;
   document.getElementById("eid").value=p.id;document.getElementById("pNom").value=p.nom;document.getElementById("pCat").value=p.cat;
-  document.getElementById("pStk").value=p.stk;document.getElementById("pPrc").value=p.prc;document.getElementById("pPromo").value=p.promo||"";
-  document.getElementById("pDes").value=p.des||"";document.getElementById("bSub").textContent="Actualizar Producto";
+  document.getElementById("pStk").value=p.stk;document.getElementById("pCost").value=p.cost||"";document.getElementById("pPrc").value=p.prc;
+  document.getElementById("pPromo").value=p.promo||"";document.getElementById("pDes").value=p.des||"";
+  document.getElementById("bSub").textContent="Actualizar Producto";
 }
-function delProd(id){if(confirm("¿Eliminar producto?")){prods=prods.filter(x=>x.id!==id);saveAll();drawTienda();renderAdminAll();}}
+function bajaStock(id){
+  const p=prods.find(x=>x.id===id);if(!p||p.stk<=0)return alert("Este producto no tiene stock disponible.");
+  const cant=Number(prompt(`Descontar stock de: ${p.nom} (Actual: ${p.stk})\n¿Cuántas unidades querés descontar?`));
+  if(!cant||cant<=0)return;
+  if(cant>p.stk)return alert("No podés descontar más unidades que el stock actual.");
+  const op=prompt("Elegí el número del motivo:\n1 - Vencimiento\n2 - Rotura\n3 - Consumo propio");
+  const mot=op==="1"?"Vencimiento":op==="2"?"Rotura":op==="3"?"Consumo propio":"";
+  if(!mot)return alert("Motivo no válido. Ingresá 1, 2 o 3.");
+  p.stk-=cant;
+  const perdida=(Number(p.cost)||0)*cant;
+  bajas.unshift({id:Date.now(),prod:p.nom,cant,mot,perdida,fecha:new Date().toLocaleString("es-AR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})});
+  localStorage.setItem("pl2_bajas",JSON.stringify(bajas));
+  saveAll();drawTienda();renderAdminAll();
+}
+                                                                                                                                                function delProd(id){if(confirm("¿Eliminar producto?")){prods=prods.filter(x=>x.id!==id);saveAll();drawTienda();renderAdminAll();}}
 function agregarCliente(){const nom=document.getElementById("cliNom").value.trim();if(!nom)return;clientes.unshift({id:Date.now(),nom,tel:document.getElementById("cliTel").value.trim(),deuda:0,puntos:0});document.getElementById("cliNom").value="";document.getElementById("cliTel").value="";saveAll();renderAdminAll();}
 function abonarDeuda(id){const cl=clientes.find(x=>x.id===id);if(!cl)return;const ab=Number(prompt(`Deuda de ${cl.nom}: $${cl.deuda}\n¿Cuánto paga ahora?`));if(ab>0){cl.deuda=Math.max(0,cl.deuda-ab);saveAll();renderAdminAll();}}
 function canjearPremio(id){const cl=clientes.find(x=>x.id===id);if(!cl||cl.puntos<10)return;if(confirm(`¿Canjear 10 puntos de ${cl.nom}?`)){cl.puntos-=10;saveAll();renderAdminAll();}}
@@ -422,7 +452,11 @@ function renderAdminAll(){
   document.getElementById("kTot").textContent="$"+(caja.inicial+venEf).toLocaleString("es-AR");document.getElementById("kCnt").textContent=caja.ventas.length;
   document.getElementById("listaVentasHoy").innerHTML=caja.ventas.map(v=>`<div class="item-row"><div><b>${v.desc}</b> <small>(${v.hora} · ${v.met})</small></div><b>$${v.monto.toLocaleString("es-AR")}</b></div>`).join("")||"<small>Sin ventas aún hoy.</small>";
   document.getElementById("pCat").innerHTML=cats.filter(c=>c!=="Todas").map(c=>`<option>${c}</option>`).join("");
-  document.getElementById("listaAdminProds").innerHTML=prods.map(p=>`<div class="item-row"><div><b>${p.nom}</b> ($${p.prc})<br><small>${p.cat} · Stock: ${p.stk} ${p.promo?"· "+p.promo:""}</small></div><div><button class="sbtn" style="background:#e0f2fe" onclick="edProd(${p.id})">Editar</button> <button class="sbtn" style="background:#fee2e2;color:#dc2626" onclick="delProd(${p.id})">✕</button></div></div>`).join("");
+    document.getElementById("listaAdminProds").innerHTML=prods.map(p=>{
+    const c=Number(p.cost)||0,gan=Number(p.prc)-c;
+    return `<div class="item-row"><div><b>${p.nom}</b> · Venta: <b>$${Number(p.prc).toLocaleString("es-AR")}</b><br><small>${p.cat} · Stock: <b>${p.stk}</b> · Costo: $${c.toLocaleString("es-AR")} (Gan: $${gan.toLocaleString("es-AR")}) ${p.promo?"· "+p.promo:""}</small></div><div style="display:flex;gap:4px"><button class="sbtn" style="background:#fef3c7;color:#92400e" onclick="bajaStock(${p.id})">Baja</button><button class="sbtn" style="background:#e0f2fe" onclick="edProd(${p.id})">Editar</button><button class="sbtn" style="background:#fee2e2;color:#dc2626" onclick="delProd(${p.id})">✕</button></div></div>`;
+  }).join("")+(bajas.length?`<h4 style="font-size:.86rem;margin:14px 0 6px;color:var(--roj)">📉 Últimas bajas (Vencimiento / Rotura / Consumo)</h4>`+bajas.slice(0,15).map(b=>`<div class="item-row"><div><b>${b.cant}x ${b.prod}</b> · <span style="color:var(--roj)">${b.mot}</span><br><small>${b.fecha}${b.perdida>0?" · Costo: $"+b.perdida.toLocaleString("es-AR"):""}</small></div></div>`).join(""):"");
+
   document.getElementById("vCliente").innerHTML='<option value="">Cliente ocasional</option>'+clientes.map(c=>`<option value="${c.id}">${c.nom}</option>`).join("");
   document.getElementById("listaClientes").innerHTML=clientes.map(c=>`<div class="item-row"><div><b>${c.nom}</b><br><small>Fiado: <b style="color:${c.deuda>0?"var(--roj)":"var(--ver)"}">$${c.deuda}</b> · ⭐ ${c.puntos} pts</small></div><div>${c.deuda>0?`<button class="sbtn" style="background:#dcfce7" onclick="abonarDeuda(${c.id})">Cobrar</button>`:""} ${c.puntos>=10?`<button class="sbtn" style="background:var(--dor)" onclick="canjearPremio(${c.id})">🎁 Premio</button>`:""}</div></div>`).join("")||"<small>Sin clientes cargados.</small>";
   const ahora=Date.now(),sem=7*864e5,mes=30*864e5;
