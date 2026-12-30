@@ -168,18 +168,26 @@ header{background:var(--azu);color:#fff;padding:12px 14px;border-bottom:4px soli
             <span id="cajaEstado" style="font-size:.78rem;font-weight:800;padding:4px 9px;border-radius:99px"></span>
           </div>
           <div class="kpi-grid">
-            <div class="kpi"><small>Monto Inicial</small><strong id="kIni">$0</strong></div>
-            <div class="kpi"><small>Efectivo en Caja</small><strong id="kTot" style="color:var(--ver)">$0</strong></div>
-            <div class="kpi"><small>💵 Ventas Efectivo</small><strong id="kEf">$0</strong></div>
-            <div class="kpi"><small>📲 Ventas Transf.</small><strong id="kTr">$0</strong></div>
-            <div class="kpi"><small>📒 Ventas Fiado</small><strong id="kFi" style="color:var(--roj)">$0</strong></div>
-            <div class="kpi"><small>📈 Ganancia Est. Hoy</small><strong id="kGan">$0</strong></div>
-          </div>
-          <div id="boxAbrir" style="display:none">
-            <input id="montoIniIn" class="inp" type="number" placeholder="Efectivo inicial en caja ($)">
-            <button class="bpri" onclick="abrirCaja()">🟢 Abrir Caja del Día</button>
-          </div>
-          <div id="boxCerrar" style="display:none">
+          <div class="kpi-grid">
+  <div class="kpi"><small>💵 Efectivo Inicial</small><strong id="kIni">$0</strong></div>
+  <div class="kpi"><small>💵 Total Efectivo</small><strong id="kTot" style="color:var(--ver)">$0</strong></div>
+  <div class="kpi"><small>📲 Transf. Inicial</small><strong id="kIniTr">$0</strong></div>
+  <div class="kpi"><small>📲 Total Transf.</small><strong id="kTotTr" style="color:var(--ver)">$0</strong></div>
+  <div class="kpi"><small>📒 Fiado Anterior</small><strong id="kIniFi">$0</strong></div>
+  <div class="kpi"><small>📒 Total Fiados</small><strong id="kTotFi" style="color:var(--roj)">$0</strong></div>
+  <div class="kpi"><small>🛒 Ventas Hoy (Ef/Tr/Fi)</small><strong id="kVtasHoy" style="font-size:.85rem">$0 / $0 / $0</strong></div>
+  <div class="kpi"><small>📈 Ganancia Est. Hoy</small><strong id="kGan">$0</strong></div>
+</div>
+<div id="boxAbrir" style="display:none">
+  <div class="row2">
+    <input id="montoIniIn" class="inp" type="number" step="any" placeholder="💵 Efectivo inicial ($)">
+    <input id="montoIniTrIn" class="inp" type="number" step="any" placeholder="📲 Transferencia inicial ($)">
+  </div>
+  <input id="montoIniFiIn" class="inp" type="number" step="any" placeholder="📒 Fiado acumulado anterior ($)">
+  <button class="bpri" onclick="abrirCaja()">🟢 Abrir Caja del Día</button>
+</div>
+  
+            <div id="boxCerrar" style="display:none">
             <button onclick="cerrarCaja()" style="width:100%;padding:10px;border-radius:10px;border:1.5px solid var(--roj);background:#fee2e2;color:var(--roj);font-weight:800;cursor:pointer">🔴 Cerrar Caja y Guardar Resumen del Día</button>
           </div>
         </div>
@@ -591,7 +599,8 @@ function upVentaItems(){
   box.innerHTML=vCarrito.map(x=>`<div class="item-row" style="padding:4px 0"><span>${x.qty}x ${x.nom} ($${(x.prc*x.qty).toLocaleString("es-AR")})</span><div><button class="sbtn" onclick="chgVentaItem(${x.id},-1)">−</button> <button class="sbtn" onclick="chgVentaItem(${x.id},1)">+</button></div></div>`).join("");
   document.getElementById("vMonto").value=vCarrito.reduce((a,x)=>a+x.prc*x.qty,0);
 }
-function abrirCaja(){caja={abierta:true,inicial:Number(document.getElementById("montoIniIn").value)||0,ventas:[],fecha:new Date().toLocaleDateString("es-AR")};saveAll();renderAdminAll();}
+function abrirCaja(){caja={abierta:true,inicial:Number(document.getElementById("montoIniIn").value)||0,inicialTr:Number(document.getElementById("montoIniTrIn").value)||0,inicialFi:Number(document.getElementById("montoIniFiIn").value)||0,ventas:[],fecha:new Date().toLocaleDateString("es-AR")};saveAll();renderAdminAll();}
+
 function registrarVenta(){
   if(!caja.abierta)return alert("Primero abrí la caja en 'Caja y Reportes'.");
   const m=Number(document.getElementById("vMonto").value);if(!m||m<=0)return alert("Ingresá un monto o agregá productos.");
@@ -721,12 +730,21 @@ function renderAdminAll(){
   const tr=caja.ventas.filter(v=>v.met==="Transferencia"||v.met==="Transferencia / QR").reduce((a,v)=>a+v.monto,0);
   const fi=caja.ventas.filter(v=>v.met==="Fiado"||v.met==="Fiado (Cuenta)").reduce((a,v)=>a+v.monto,0);
   const totHoy=ef+tr+fi,costHoy=caja.ventas.reduce((a,v)=>a+(Number(v.costo)||0),0);
-  document.getElementById("kIni").textContent="$"+caja.inicial.toLocaleString("es-AR");
-  document.getElementById("kTot").textContent="$"+(caja.inicial+ef).toLocaleString("es-AR");
-  document.getElementById("kEf").textContent="$"+ef.toLocaleString("es-AR");
-  document.getElementById("kTr").textContent="$"+tr.toLocaleString("es-AR");
-  document.getElementById("kFi").textContent="$"+fi.toLocaleString("es-AR");
-  document.getElementById("kGan").textContent="$"+(totHoy-costHoy).toLocaleString("es-AR");
+const iniEf=Number(caja.inicial)||0,iniTr=Number(caja.inicialTr)||0,iniFi=Number(caja.inicialFi)||0;
+if(!caja.abierta){
+  const deudaAct=clientes.reduce((a,c)=>a+(Number(c.deuda)||0),0);
+  const fIn=document.getElementById("montoIniFiIn");
+  if(fIn&&!fIn.value)fIn.value=deudaAct||"";
+}
+document.getElementById("kIni").textContent="$"+iniEf.toLocaleString("es-AR");
+document.getElementById("kTot").textContent="$"+(iniEf+ef).toLocaleString("es-AR");
+document.getElementById("kIniTr").textContent="$"+iniTr.toLocaleString("es-AR");
+document.getElementById("kTotTr").textContent="$"+(iniTr+tr).toLocaleString("es-AR");
+document.getElementById("kIniFi").textContent="$"+iniFi.toLocaleString("es-AR");
+document.getElementById("kTotFi").textContent="$"+(iniFi+fi).toLocaleString("es-AR");
+document.getElementById("kVtasHoy").textContent=`$${ef.toLocaleString("es-AR")} / $${tr.toLocaleString("es-AR")} / $${fi.toLocaleString("es-AR")}`;
+document.getElementById("kGan").textContent="$"+(totHoy-costHoy).toLocaleString("es-AR");
+ 
   document.getElementById("listaVentasHoy").innerHTML=caja.ventas.map(v=>`<div class="item-row" style="cursor:pointer" onclick="verTicket(${v.id})"><div><b>${v.desc}</b><br><small>${v.hora} · ${v.canal||"Mostrador"} · <b>${v.met}</b></small></div><b>$${Number(v.monto).toLocaleString("es-AR")} 🧾</b></div>`).join("")||"<small>Sin ventas aún hoy.</small>";
 
   document.getElementById("pCat").innerHTML=cats.filter(c=>c!=="Todas").map(c=>`<option>${c}</option>`).join("");
