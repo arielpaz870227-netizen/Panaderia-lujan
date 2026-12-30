@@ -121,6 +121,9 @@ header{background:var(--azu);color:#fff;padding:12px 14px;border-bottom:4px soli
         <button class="atab" onclick="verPanel('Prods',this)">📦 Productos y Stock</button>
         <button class="atab" onclick="verPanel('Fiados',this)">📒 Fiados</button>
 <button class="atab" onclick="verPanel('Premios',this)">⭐ Premios</button>
+<button class="atab" onclick="verPanel('Gastos',this)">💸 Gastos</button>
+<button class="atab" onclick="verPanel('Compras',this)">🛍️ Compras</button>
+<button class="atab" onclick="verPanel('Deudas',this)">🚚 Deudas Prov.</button>
 
         <button class="atab" onclick="verPanel('Ajustes',this)">⚙️ Ajustes</button>
       </div>
@@ -256,7 +259,76 @@ header{background:var(--azu);color:#fff;padding:12px 14px;border-bottom:4px soli
     <div id="listaPremios" style="margin-top:10px"></div>
   </div>
 </div>
- 
+ <div id="pGastos" class="apanel">
+  <div class="box">
+    <h3 style="color:var(--azu);margin-bottom:8px">💸 Registrar Gasto Operativo</h3>
+    <div class="row2">
+      <select id="gCat" class="inp">
+        <option value="Bolsas / Descartables">🛍️ Bolsas / Descartables</option>
+        <option value="Luz / Agua / Gas">💡 Luz / Agua / Gas</option>
+        <option value="Alquiler / Impuestos">🏠 Alquiler / Impuestos</option>
+        <option value="Limpieza / Mantenimiento">🧹 Limpieza / Mantenimiento</option>
+        <option value="Otros Gastos">📌 Otros Gastos</option>
+      </select>
+      <input id="gMonto" class="inp" type="number" step="any" placeholder="Monto ($)">
+    </div>
+    <input id="gDesc" class="inp" placeholder="Detalle (ej: Rollo bolsas camiseta, boleta EDET...)">
+    <label style="display:flex;align-items:center;gap:6px;font-size:.82rem;color:var(--azu);font-weight:700;margin-bottom:8px">
+      <input id="gDeCaja" type="checkbox" checked> Descontar este gasto del efectivo de la caja abierta
+    </label>
+    <button class="bpri" onclick="agregarGasto()">+ Guardar Gasto</button>
+  </div>
+  <div class="box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <h4 style="color:var(--azu)">📋 Historial de Gastos</h4>
+      <b id="totGastos" style="color:var(--roj);font-size:.9rem">Total: $0</b>
+    </div>
+    <div id="listaGastos"></div>
+  </div>
+</div>
+
+<div id="pCompras" class="apanel">
+  <div class="box">
+    <h3 style="color:var(--azu);margin-bottom:8px">🛍️ Compra de Mercadería e Ingreso de Stock</h3>
+    <div class="row2">
+      <select id="cProvSel" class="inp"><option value="">Proveedor (o sin asignar)</option></select>
+      <select id="cPago" class="inp">
+        <option value="Contado">💵 Pagado al Contado</option>
+        <option value="Fiado">📒 A Cuenta / Fiado Prov.</option>
+      </select>
+    </div>
+    <div class="row2">
+      <select id="cProdSel" class="inp"><option value="">Opcional: Sumar stock a producto...</option></select>
+      <input id="cProdQty" class="inp" type="number" placeholder="Cant. a sumar">
+    </div>
+    <div class="row2">
+      <input id="cDesc" class="inp" placeholder="Detalle boleta / mercadería">
+      <input id="cMonto" class="inp" type="number" step="any" placeholder="Total compra ($)">
+    </div>
+    <button class="bpri" onclick="registrarCompra()">✅ Registrar Compra</button>
+  </div>
+  <div class="box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <h4 style="color:var(--azu)">📦 Últimas Compras de Mercadería</h4>
+      <b id="totCompras" style="color:var(--azu);font-size:.9rem">Total: $0</b>
+    </div>
+    <div id="listaCompras"></div>
+  </div>
+</div>
+
+<div id="pDeudas" class="apanel">
+  <div class="box">
+    <h3 style="color:var(--azu);margin-bottom:8px">🚚 Proveedores y Cuentas por Pagar</h3>
+    <div class="row2">
+      <input id="provNom" class="inp" placeholder="Nombre proveedor / distribuidora">
+      <input id="provTel" class="inp" placeholder="Teléfono / Rubro (opcional)">
+    </div>
+    <button class="bpri" onclick="agregarProv()">+ Registrar Proveedor</button>
+    <p style="font-size:.78rem;color:var(--mut);margin-top:8px">Tocá <b>📂 Ver detalle</b> en un proveedor para ver boletas pendientes y registrar pagos.</p>
+    <div id="listaDeudas" style="margin-top:10px"></div>
+  </div>
+</div>
+
       <div id="pAjustes" class="apanel">
         <div class="box">
           <h3 style="color:var(--azu);margin-bottom:8px">⚙️ Ajustes de Panadería Luján</h3>
@@ -357,6 +429,10 @@ async function loadCloud(){
       if(v.cierres)cierres=v.cierres;
       if(v.clientes)clientes=v.clientes;
       if(v.cfg)cfg=v.cfg;
+      if(v.gastos){gastos=v.gastos;localStorage.setItem("pl2_gastos",JSON.stringify(gastos));}
+if(v.compras){compras=v.compras;localStorage.setItem("pl2_compras",JSON.stringify(compras));}
+if(v.provs){provs=v.provs;localStorage.setItem("pl2_provs",JSON.stringify(provs));}
+
       localStorage.setItem("pl2_cats",JSON.stringify(cats));
       localStorage.setItem("pl2_prods",JSON.stringify(prods));
       localStorage.setItem("pl2_caja",JSON.stringify(caja));
@@ -376,7 +452,11 @@ function saveAll(){
   localStorage.setItem("pl2_cierres",JSON.stringify(cierres));
   localStorage.setItem("pl2_cli",JSON.stringify(clientes));
   localStorage.setItem("pl2_cfg",JSON.stringify(cfg));
-  syncCloud({cats,prods,caja,cierres,clientes,cfg});
+  localStorage.setItem("pl2_gastos",JSON.stringify(gastos));
+localStorage.setItem("pl2_compras",JSON.stringify(compras));
+localStorage.setItem("pl2_provs",JSON.stringify(provs));
+syncCloud({cats,prods,caja,cierres,clientes,cfg,gastos,compras,provs});
+
 }
 
   function verSec(s){
@@ -665,6 +745,7 @@ function renderAdminAll(){
 
 
 renderFiadosYPremios();
+renderGastosComprasProvs();
   
 }
   let carpetaAbierta=null;
@@ -722,6 +803,133 @@ function renderFiadosYPremios(){
 }
 
 drawTienda();loadCloud();
+  let gastos=JSON.parse(localStorage.getItem("pl2_gastos"))||[];
+let compras=JSON.parse(localStorage.getItem("pl2_compras"))||[];
+let provs=JSON.parse(localStorage.getItem("pl2_provs"))||[];
+let provAbierto=null;
+
+function agregarGasto(){
+  const cat=document.getElementById("gCat").value;
+  const monto=Number(document.getElementById("gMonto").value);
+  const desc=document.getElementById("gDesc").value.trim()||cat;
+  const deCaja=document.getElementById("gDeCaja").checked;
+  if(!monto||monto<=0)return alert("Ingresá un monto válido.");
+  const ahora=new Date();
+  const fecha=ahora.toLocaleDateString("es-AR"),hora=ahora.toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit"});
+  gastos.unshift({id:Date.now(),cat,desc,monto,fecha,hora,deCaja});
+  if(deCaja&&caja.abierta){
+    caja.ventas.unshift({id:Date.now()+1,desc:`💸 Gasto: ${desc}`,items:[],monto:-monto,costo:0,canal:"Gasto",met:"Efectivo",cliente:"Local",fecha,hora,ts:Date.now()});
+  }
+  document.getElementById("gMonto").value="";document.getElementById("gDesc").value="";
+  saveAll();renderAdminAll();
+}
+function delGasto(id){
+  if(!confirm("¿Borrar este gasto?"))return;
+  gastos=gastos.filter(x=>x.id!==id);saveAll();renderAdminAll();
+}
+
+function agregarProv(){
+  const nom=document.getElementById("provNom").value.trim();
+  const tel=document.getElementById("provTel").value.trim();
+  if(!nom)return alert("Escribí el nombre del proveedor.");
+  provs.push({id:Date.now(),nom,tel,deuda:0,movs:[]});
+  document.getElementById("provNom").value="";document.getElementById("provTel").value="";
+  saveAll();renderAdminAll();
+}
+function togProv(id){provAbierto=(provAbierto===id?null:id);renderGastosComprasProvs();}
+function abonarProv(id){
+  const pr=provs.find(x=>x.id===id);if(!pr)return;
+  const ab=Number(prompt(`Deuda con ${pr.nom}: $${(pr.deuda||0).toLocaleString("es-AR")}\n¿Cuánto pagás hoy?`));
+  if(!ab||ab<=0)return;
+  pr.deuda=Math.max(0,(pr.deuda||0)-ab);
+  if(!pr.movs)pr.movs=[];
+  const fecha=new Date().toLocaleDateString("es-AR"),hora=new Date().toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit"});
+  if(pr.deuda===0){pr.movs=[];alert(`✅ ¡Cuenta con ${pr.nom} saldada en $0!`);}
+  else{pr.movs.unshift({id:Date.now(),fecha,hora,desc:`💵 Pago realizado (-$${ab.toLocaleString("es-AR")})`,monto:-ab});}
+  saveAll();renderAdminAll();
+}
+
+function registrarCompra(){
+  const pid=Number(document.getElementById("cProvSel").value);
+  const pago=document.getElementById("cPago").value;
+  const prodId=Number(document.getElementById("cProdSel").value);
+  const prodQty=Number(document.getElementById("cProdQty").value)||0;
+  const monto=Number(document.getElementById("cMonto").value);
+  let desc=document.getElementById("cDesc").value.trim();
+  if(!monto||monto<=0)return alert("Ingresá el total de la compra ($).");
+  if(pago==="Fiado"&&!pid)return alert("Para compra a cuenta/fiado elegí un proveedor de la lista.");
+  let prodNom="";
+  if(prodId&&prodQty>0){
+    const prObj=prods.find(x=>x.id===prodId);
+    if(prObj){prObj.stk=(Number(prObj.stk)||0)+prodQty;prodNom=` (+${prodQty} ${prObj.nom})`;}
+  }
+  const provObj=pid?provs.find(x=>x.id===pid):null;
+  if(!desc)desc=(provObj?`Compra a ${provObj.nom}`:"Compra mercadería")+prodNom;
+  else desc+=prodNom;
+  const ahora=new Date(),fecha=ahora.toLocaleDateString("es-AR"),hora=ahora.toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit"});
+  compras.unshift({id:Date.now(),prov:provObj?provObj.nom:"General",desc,monto,pago,fecha,hora});
+  if(provObj&&pago==="Fiado"){
+    provObj.deuda=(provObj.deuda||0)+monto;
+    if(!provObj.movs)provObj.movs=[];
+    provObj.movs.unshift({id:Date.now()+1,fecha,hora,desc,monto});
+  }
+  document.getElementById("cDesc").value="";document.getElementById("cMonto").value="";document.getElementById("cProdQty").value="";
+  saveAll();drawTienda();renderAdminAll();
+}
+
+function renderGastosComprasProvs(){
+  const lg=document.getElementById("listaGastos");
+  if(lg){
+    const totG=gastos.reduce((a,x)=>a+Number(x.monto),0);
+    document.getElementById("totGastos").textContent="Total: $"+totG.toLocaleString("es-AR");
+    lg.innerHTML=gastos.length?gastos.slice(0,30).map(g=>`<div class="item-row">
+      <div><b>${g.desc}</b> <small style="color:var(--mut)">(${g.cat})</small><br><small>${g.fecha} ${g.hora}${g.deCaja?" · Descontado de caja":""}</small></div>
+      <div style="display:flex;align-items:center;gap:6px"><b style="color:var(--roj)">$${Number(g.monto).toLocaleString("es-AR")}</b><button class="sbtn" style="background:#fee2e2;color:var(--roj)" onclick="delGasto(${g.id})">✕</button></div>
+    </div>`).join(""):"<small>Sin gastos registrados.</small>";
+  }
+  const cpSel=document.getElementById("cProvSel");
+  if(cpSel){
+    cpSel.innerHTML='<option value="">Proveedor (o sin asignar)</option>'+provs.map(p=>`<option value="${p.id}">${p.nom}</option>`).join("");
+  }
+  const cPrSel=document.getElementById("cProdSel");
+  if(cPrSel){
+    cPrSel.innerHTML='<option value="">Opcional: Sumar stock a...</option>'+prods.map(p=>`<option value="${p.id}">${p.nom} (Stk: ${p.stk})</option>`).join("");
+  }
+  const lc=document.getElementById("listaCompras");
+  if(lc){
+    const totC=compras.reduce((a,x)=>a+Number(x.monto),0);
+    document.getElementById("totCompras").textContent="Total: $"+totC.toLocaleString("es-AR");
+    lc.innerHTML=compras.length?compras.slice(0,30).map(c=>`<div class="item-row">
+      <div><b>${c.desc}</b><br><small>${c.fecha} ${c.hora} · Prov: <b>${c.prov}</b> (${c.pago})</small></div>
+      <b>$${Number(c.monto).toLocaleString("es-AR")}</b>
+    </div>`).join(""):"<small>Sin compras registradas.</small>";
+  }
+  const ld=document.getElementById("listaDeudas");
+  if(ld){
+    ld.innerHTML=provs.length?provs.map(p=>{
+      const deuda=Number(p.deuda)||0;
+      const abierto=provAbierto===p.id;
+      const movs=p.movs||[];
+      const detHtml=abierto?`<div style="background:#fffdf5;border:1.5px dashed var(--azu);border-radius:10px;padding:10px;margin-top:8px;font-family:monospace;font-size:.8rem">
+        <div style="text-align:center;border-bottom:1px dashed #94a3b8;padding-bottom:4px;margin-bottom:6px"><b>🚚 CUENTA PROVEEDOR: ${p.nom.toUpperCase()}</b></div>
+        ${movs.length?movs.map(m=>`<div style="border-bottom:1px dotted #cbd5e1;padding:4px 0"><div style="display:flex;justify-content:space-between"><b>📅 ${m.fecha} ${m.hora}</b><b>$${Number(m.monto).toLocaleString("es-AR")}</b></div><div>  ${m.desc}</div></div>`).join(""):"<div style='color:var(--mut)'>Sin boletas pendientes.</div>"}
+        <div style="display:flex;justify-content:space-between;font-size:.9rem;margin-top:6px;padding-top:6px;border-top:1px dashed #64748b"><b>SALDO PENDIENTE:</b><b style="color:${deuda>0?"var(--roj)":"var(--ver)"}">$${deuda.toLocaleString("es-AR")}</b></div>
+        ${deuda>0?`<button class="sbtn" style="width:100%;margin-top:8px;background:var(--ver);color:#fff;padding:7px" onclick="abonarProv(${p.id})">💵 Registrar Pago al Proveedor</button>`:""}
+      </div>`:"";
+      return `<div style="border-bottom:1px solid #e2e8f0;padding:8px 0">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+          <div><b>${p.nom}</b> ${p.tel?`<small style="color:var(--mut)">(${p.tel})</small>`:""}<br><small style="color:${deuda>0?"var(--roj)":"var(--ver)"};font-weight:700">${deuda>0?"Le debemos: $"+deuda.toLocaleString("es-AR"):"Saldado ($0)"}</small></div>
+          <div style="display:flex;gap:4px">
+            <button class="sbtn" style="background:var(--azu);color:#fff" onclick="togProv(${p.id})">${abierto?"🔼 Cerrar":"📂 Ver detalle"}</button>
+            ${deuda>0?`<button class="sbtn" style="background:#dcfce7;color:#15803d" onclick="abonarProv(${p.id})">💵 Pagar</button>`:""}
+          </div>
+        </div>
+        ${detHtml}
+      </div>`;
+    }).join(""):"<small>No hay proveedores cargados.</small>";
+  }
+}
+
   let scanStream=null,scanTimer=null,scanModo="";
 async function abrirScanner(modo){
   scanModo=modo;
