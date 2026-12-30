@@ -119,7 +119,9 @@ header{background:var(--azu);color:#fff;padding:12px 14px;border-bottom:4px soli
         <button class="atab act" onclick="verPanel('Ventas',this)">🛒 Ventas</button>
         <button class="atab" onclick="verPanel('CajaRep',this)">💵 Caja y Reportes</button>
         <button class="atab" onclick="verPanel('Prods',this)">📦 Productos y Stock</button>
-        <button class="atab" onclick="verPanel('Fiados',this)">📒 Fiados y Premios</button>
+        <button class="atab" onclick="verPanel('Fiados',this)">📒 Fiados</button>
+<button class="atab" onclick="verPanel('Premios',this)">⭐ Premios</button>
+
         <button class="atab" onclick="verPanel('Ajustes',this)">⚙️ Ajustes</button>
       </div>
 
@@ -234,18 +236,27 @@ header{background:var(--azu);color:#fff;padding:12px 14px;border-bottom:4px soli
         </div>
       </div>
 
-      <div id="pFiados" class="apanel">
-        <div class="box">
-          <h3 style="color:var(--azu);margin-bottom:8px">👥 Clientes, Fiados y Puntos</h3>
-          <div class="row2">
-            <input id="cliNom" class="inp" placeholder="Nombre del cliente">
-            <input id="cliTel" class="inp" placeholder="Teléfono (opcional)">
-          </div>
-          <button class="bpri" onclick="agregarCliente()">+ Registrar Cliente</button>
-          <p style="font-size:.78rem;color:var(--mut);margin-top:8px">⭐ Cada compra suma <b>1 punto</b>. Al llegar a <b>10 puntos</b> puede canjear un premio.</p>
-          <div id="listaClientes" style="margin-top:10px"></div>
-        </div>
-      </div>
+     <div id="pFiados" class="apanel">
+  <div class="box">
+    <h3 style="color:var(--azu);margin-bottom:8px">📒 Carpetas de Fiados</h3>
+    <div class="row2">
+      <input id="cliNom" class="inp" placeholder="Nombre del cliente">
+      <input id="cliTel" class="inp" placeholder="Teléfono (opcional)">
+    </div>
+    <button class="bpri" onclick="agregarCliente()">+ Registrar Cliente</button>
+    <p style="font-size:.78rem;color:var(--mut);margin-top:8px">Tocá <b>📂 Ver detalle</b> en un cliente para revisar sus compras día por día y cobrar.</p>
+    <div id="listaFiados" style="margin-top:10px"></div>
+  </div>
+</div>
+
+<div id="pPremios" class="apanel">
+  <div class="box">
+    <h3 style="color:var(--azu);margin-bottom:8px">⭐ Puntos y Premios</h3>
+    <p style="font-size:.78rem;color:var(--mut);margin-bottom:8px">Cada compra en <b>Efectivo o Transferencia</b> suma <b>1 punto</b> (las ventas fiadas no suman puntos). Al llegar a <b>10 puntos</b> puede canjear un premio.</p>
+    <div id="listaPremios" style="margin-top:10px"></div>
+  </div>
+</div>
+ 
       <div id="pAjustes" class="apanel">
         <div class="box">
           <h3 style="color:var(--azu);margin-bottom:8px">⚙️ Ajustes de Panadería Luján</h3>
@@ -513,7 +524,15 @@ function registrarVenta(){
   const cliObj=cid?clientes.find(x=>x.id===cid):null;
   const venta={id:Date.now(),desc,items:[...vCarrito],monto:m,costo:costoTot,canal,met,cliente:cliObj?cliObj.nom:"Ocasional",fecha,hora,ts:Date.now()};
   caja.ventas.unshift(venta);
-  if(cliObj){cliObj.puntos=(cliObj.puntos||0)+1;if(met==="Fiado")cliObj.deuda=(cliObj.deuda||0)+m;}
+  if(cliObj){
+  if(met!=="Fiado"){cliObj.puntos=(cliObj.puntos||0)+1;}
+  else{
+    cliObj.deuda=(cliObj.deuda||0)+m;
+    if(!cliObj.movs)cliObj.movs=[];
+    cliObj.movs.unshift({id:venta.id,fecha,hora,desc,items:[...vCarrito],monto:m});
+  }
+}
+
   vCarrito=[];upVentaItems();document.getElementById("vDesc").value="";document.getElementById("vMonto").value="";
   saveAll();drawTienda();renderAdminAll();verTicket(venta.id);
 }
@@ -599,7 +618,17 @@ function edProd(id){
 }
                                                                                                                                                 function delProd(id){if(confirm("¿Eliminar producto?")){prods=prods.filter(x=>x.id!==id);saveAll();drawTienda();renderAdminAll();}}
 function agregarCliente(){const nom=document.getElementById("cliNom").value.trim();if(!nom)return;clientes.unshift({id:Date.now(),nom,tel:document.getElementById("cliTel").value.trim(),deuda:0,puntos:0});document.getElementById("cliNom").value="";document.getElementById("cliTel").value="";saveAll();renderAdminAll();}
-function abonarDeuda(id){const cl=clientes.find(x=>x.id===id);if(!cl)return;const ab=Number(prompt(`Deuda de ${cl.nom}: $${cl.deuda}\n¿Cuánto paga ahora?`));if(ab>0){cl.deuda=Math.max(0,cl.deuda-ab);saveAll();renderAdminAll();}}
+function abonarDeuda(id){
+  const cl=clientes.find(x=>x.id===id);if(!cl)return;
+  const ab=Number(prompt(`Deuda total de ${cl.nom}: $${(cl.deuda||0).toLocaleString("es-AR")}\n¿Cuánto paga ahora?`));
+  if(!ab||ab<=0)return;
+  cl.deuda=Math.max(0,(cl.deuda||0)-ab);
+  if(!cl.movs)cl.movs=[];
+  if(cl.deuda===0){cl.movs=[];alert(`✅ ¡Cuenta de ${cl.nom} saldada en $0!`);}
+  else{cl.movs.unshift({id:Date.now(),fecha:new Date().toLocaleDateString("es-AR"),hora:new Date().toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit"}),desc:`💵 Entrega / Pago parcial (-$${ab.toLocaleString("es-AR")})`,items:[],monto:-ab});}
+  saveAll();renderAdminAll();
+}
+
 function canjearPremio(id){const cl=clientes.find(x=>x.id===id);if(!cl||cl.puntos<10)return;if(confirm(`¿Canjear 10 puntos de ${cl.nom}?`)){cl.puntos-=10;saveAll();renderAdminAll();}}
 function guardarAjustes(){const p=document.getElementById("cPin").value.trim();if(p)cfg.pin=p;cfg.wsp=document.getElementById("cWsp").value.trim();saveAll();alert("¡Ajustes guardados!");}
 function renderAdminAll(){
@@ -627,7 +656,7 @@ function renderAdminAll(){
   }).join("")+(bajas.length?`<h4 style="font-size:.86rem;margin:14px 0 6px;color:var(--roj)">📉 Últimas bajas (Vencimiento / Rotura / Consumo)</h4>`+bajas.slice(0,15).map(b=>`<div class="item-row"><div><b>${b.cant}x ${b.prod}</b> · <span style="color:var(--roj)">${b.mot}</span><br><small>${b.fecha}${b.perdida>0?" · Costo: $"+b.perdida.toLocaleString("es-AR"):""}</small></div></div>`).join(""):"");
 
   document.getElementById("vCliente").innerHTML='<option value="">Cliente ocasional</option>'+clientes.map(c=>`<option value="${c.id}">${c.nom}</option>`).join("");
-  document.getElementById("listaClientes").innerHTML=clientes.map(c=>`<div class="item-row"><div><b>${c.nom}</b><br><small>Fiado: <b style="color:${c.deuda>0?"var(--roj)":"var(--ver)"}">$${c.deuda}</b> · ⭐ ${c.puntos} pts</small></div><div>${c.deuda>0?`<button class="sbtn" style="background:#dcfce7" onclick="abonarDeuda(${c.id})">Cobrar</button>`:""} ${c.puntos>=10?`<button class="sbtn" style="background:var(--dor)" onclick="canjearPremio(${c.id})">🎁 Premio</button>`:""}</div></div>`).join("")||"<small>Sin clientes cargados.</small>";
+  
   const ahora=Date.now(),sem=7*864e5,mes=30*864e5;
   document.getElementById("rHoy").textContent="$"+totHoy.toLocaleString("es-AR");
   document.getElementById("rSem").textContent="$"+(cierres.filter(x=>ahora-x.ts<=sem).reduce((a,x)=>a+x.ventas,0)+totHoy).toLocaleString("es-AR");
@@ -635,8 +664,63 @@ function renderAdminAll(){
   document.getElementById("listaCierres").innerHTML=cierres.map(c=>`<div class="item-row"><div><b>${c.fecha}</b> (${c.cant} ventas)<br><small>Ef: $${(c.ef||0).toLocaleString("es-AR")} · Tr: $${(c.tr||0).toLocaleString("es-AR")} · Fi: $${(c.fi||0).toLocaleString("es-AR")}</small></div><b>$${c.ventas.toLocaleString("es-AR")}</b></div>`).join("")||"<small>Aún no hay cierres guardados.</small>";
 
 
+renderFiadosYPremios();
   
 }
+  let carpetaAbierta=null;
+function togCarpeta(id){carpetaAbierta=(carpetaAbierta===id?null:id);renderFiadosYPremios();}
+function wspFiado(id){
+  const cl=clientes.find(x=>x.id===id);if(!cl)return;
+  let txt=`Hola *${cl.nom}*, te paso el resumen de tu cuenta en *Panadería Luján*:%0A%0A`;
+  (cl.movs||[]).slice().reverse().forEach(m=>{
+    const det=m.items&&m.items.length?m.items.map(i=>`${i.qty}x ${i.nom}`).join(", "):m.desc;
+    txt+=`• ${m.fecha} (${m.hora}): ${det} -> *$${Number(m.monto).toLocaleString("es-AR")}*%0A`;
+  });
+  txt+=`%0A*Saldo Total Adeudado: $${(cl.deuda||0).toLocaleString("es-AR")}*`;
+  const tel=(cl.tel||"").replace(/\D/g,"");
+  const base=["https:/","/wa.me/"].join("");
+  window.open(tel?base+tel+"?text="+txt:base+"?text="+txt,"_blank");
+}
+function renderFiadosYPremios(){
+  const lf=document.getElementById("listaFiados");
+  if(lf){
+    lf.innerHTML=clientes.length?clientes.map(c=>{
+      const deuda=Number(c.deuda)||0;
+      const abierto=carpetaAbierta===c.id;
+      const movs=c.movs||[];
+      const ticketHtml=abierto?`<div style="background:#fffdf5;border:1.5px dashed var(--azu);border-radius:10px;padding:10px;margin-top:8px;font-family:monospace;font-size:.8rem">
+        <div style="text-align:center;border-bottom:1px dashed #94a3b8;padding-bottom:4px;margin-bottom:6px"><b>📂 DETALLE DE CUENTA: ${c.nom.toUpperCase()}</b></div>
+        ${movs.length?movs.map(m=>{
+          const itemsTxt=m.items&&m.items.length?m.items.map(i=>`<div>  - ${i.qty}x ${i.nom} ($${(i.prc*i.qty).toLocaleString("es-AR")})</div>`).join(""):`<div>  ${m.desc}</div>`;
+          return `<div style="border-bottom:1px dotted #cbd5e1;padding:4px 0"><div style="display:flex;justify-content:space-between"><b>📅 ${m.fecha} ${m.hora}</b><b>$${Number(m.monto).toLocaleString("es-AR")}</b></div>${itemsTxt}</div>`;
+        }).join(""):"<div style='color:var(--mut)'>Sin movimientos pendientes.</div>"}
+        <div style="display:flex;justify-content:space-between;font-size:.9rem;margin-top:6px;padding-top:6px;border-top:1px dashed #64748b"><b>TOTAL A PAGAR:</b><b style="color:${deuda>0?"var(--roj)":"var(--ver)"}">$${deuda.toLocaleString("es-AR")}</b></div>
+        ${deuda>0?`<div style="display:flex;gap:6px;margin-top:8px"><button class="bwsp" style="flex:1;padding:6px;font-size:.78rem" onclick="wspFiado(${c.id})">📲 Enviar Resumen</button><button class="sbtn" style="flex:1;background:var(--ver);color:#fff;padding:6px" onclick="abonarDeuda(${c.id})">💵 Cobrar / Abonar</button></div>`:""}
+      </div>`:"";
+      return `<div style="border-bottom:1px solid #e2e8f0;padding:8px 0">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+          <div><b>${c.nom}</b> ${c.tel?`<small style="color:var(--mut)">(${c.tel})</small>`:""}<br><small style="color:${deuda>0?"var(--roj)":"var(--ver)"};font-weight:700">${deuda>0?"Debe: $"+deuda.toLocaleString("es-AR"):"Al día ($0)"}</small></div>
+          <div style="display:flex;gap:4px">
+            <button class="sbtn" style="background:var(--azu);color:#fff" onclick="togCarpeta(${c.id})">${abierto?"🔼 Cerrar":"📂 Ver detalle"}</button>
+            ${deuda>0?`<button class="sbtn" style="background:#dcfce7;color:#15803d" onclick="abonarDeuda(${c.id})">💵 Cobrar</button>`:""}
+          </div>
+        </div>
+        ${ticketHtml}
+      </div>`;
+    }).join(""):"<small>No hay clientes registrados.</small>";
+  }
+  const lp=document.getElementById("listaPremios");
+  if(lp){
+    lp.innerHTML=clientes.length?clientes.map(c=>{
+      const pts=Number(c.puntos)||0;
+      return `<div class="item-row">
+        <div><b>${c.nom}</b><br><small style="color:var(--azu);font-weight:700">⭐ ${pts} / 10 puntos</small></div>
+        <div>${pts>=10?`<button class="sbtn" style="background:var(--dor);color:var(--azu)" onclick="canjearPremio(${c.id})">🎁 Canjear Premio</button>`:`<small style="color:var(--mut)">Faltan ${10-pts} pts</small>`}</div>
+      </div>`;
+    }).join(""):"<small>No hay clientes registrados.</small>";
+  }
+}
+
 drawTienda();loadCloud();
   let scanStream=null,scanTimer=null,scanModo="";
 async function abrirScanner(modo){
