@@ -295,7 +295,7 @@ header{background:var(--azu);color:#fff;padding:12px 14px;border-bottom:4px soli
    
 
 <script>
-const DEF_CATS=["Todas","Almacén","Bebidas","Lácteos","Panadería","Artículos de Limpieza"];
+const DEF_CATS=["Todas","Promociones","Almacén","Bebidas","Lácteos","Panadería","Artículos de Limpieza"];
 const DEF_PRODS=[
   {id:1,nom:"Pan Francés x Kg",cat:"Panadería",prc:2200,stk:20,promo:"",des:"Recién horneado"},
   {id:2,nom:"Facturas Surtidas x Docena",cat:"Panadería",prc:5500,stk:10,promo:"10% OFF",des:"Medialunas y dulce de leche"},
@@ -383,19 +383,29 @@ function saveAll(){
 function copiarLink(){navigator.clipboard.writeText(window.location.href);alert("¡Enlace copiado!");}
 
   function drawTienda(){
-  document.getElementById("cats").innerHTML=cats.map(c=>`<button class="cat ${c===actCat?"act":""}" onclick="actCat='${c}';drawTienda()">${c}</button>`).join("");
+  if(!cats.includes("Promociones"))cats.splice(1,0,"Promociones");
+  document.getElementById("cats").innerHTML=cats.map(c=>{
+    const esPromo=c==="Promociones";
+    const st=esPromo&&c!==actCat?"background:#fef08a;border-color:#eab308;color:#854d0e":"";
+    return `<button class="cat ${c===actCat?"act":""}" style="${st}" onclick="actCat='${c}';drawTienda()">${esPromo?"🔥 Promociones":c}</button>`;
+  }).join("");
   const q=document.getElementById("q").value.toLowerCase().trim();
-  const list=prods.filter(p=>(actCat==="Todas"||p.cat===actCat)&&(p.nom.toLowerCase().includes(q)||(p.des||"").toLowerCase().includes(q)||(p.cod||"").toLowerCase().includes(q)));
+  const list=prods.filter(p=>{
+    const tienePromo=p.cat==="Promociones"||Boolean((p.promo||"").trim());
+    const okCat=actCat==="Todas"?true:actCat==="Promociones"?tienePromo:p.cat===actCat;
+    const okBusq=p.nom.toLowerCase().includes(q)||(p.des||"").toLowerCase().includes(q)||(p.cod||"").toLowerCase().includes(q);
+    return okCat&&okBusq;
+  });
   document.getElementById("grid").innerHTML=list.length?list.map(p=>`<div class="card">
-    ${p.promo?`<span class="promo-tag">🔥 ${p.promo}</span>`:""}
+    ${p.promo?`<span class="promo-tag">🔥 ${p.promo}</span>`:p.cat==="Promociones"?`<span class="promo-tag">🔥 PROMO</span>`:""}
     <div>${p.img?`<img class="cimg" src="${p.img}" alt="${p.nom}">`:""}<div class="tcat">${p.cat}</div><h3>${p.nom}</h3>${p.des?`<p>${p.des}</p>`:""}</div>
     <div><div class="prc">$${Number(p.prc).toLocaleString("es-AR")}</div>
     <div class="stk ${p.stk>0?"ok":"no"}">${p.stk>0?"Disponible: "+p.stk:"Sin stock"}</div>
     <button class="badd" ${p.stk<=0?"disabled":""} onclick="addCart(${p.id})">+ Agregar</button></div>
-  </div>`).join(""):'<div class="box" style="grid-column:1/-1;text-align:center">No hay productos en esta categoría.</div>';
+  </div>`).join(""):'<div class="box" style="grid-column:1/-1;text-align:center">No hay promociones ni productos disponibles en esta sección.</div>';
 }
 
-function addCart(id){
+  function addCart(id){
   const p=prods.find(x=>x.id===id);if(!p||p.stk<=0)return;
   const ex=cart.find(x=>x.id===id);
   if(ex){if(ex.qty<p.stk)ex.qty++;}else cart.push({...p,qty:1});
