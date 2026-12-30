@@ -124,6 +124,7 @@ header{background:var(--azu);color:#fff;padding:12px 14px;border-bottom:4px soli
 <button class="atab" onclick="verPanel('Gastos',this)">💸 Gastos</button>
 <button class="atab" onclick="verPanel('Compras',this)">🛍️ Compras</button>
 <button class="atab" onclick="verPanel('Deudas',this)">🚚 Deudas Prov.</button>
+<button class="atab" onclick="verPanel('Promos',this)">🔥 Promociones</button>
 
         <button class="atab" onclick="verPanel('Ajustes',this)">⚙️ Ajustes</button>
       </div>
@@ -246,6 +247,36 @@ header{background:var(--azu);color:#fff;padding:12px 14px;border-bottom:4px soli
           <div id="listaAdminProds" style="margin-top:12px"></div>
         </div>
       </div>
+<div id="pPromos" class="apanel">
+  <div class="box">
+    <h3 style="color:var(--azu);margin-bottom:8px">🔥 Armar Promoción / Combo</h3>
+    <select id="prTipo" class="inp" onchange="togTipoPromo()">
+      <option value="uno">🏷️ Oferta en 1 producto (2x1, % OFF, por vencer)</option>
+      <option value="combo">🎁 Combo de 2 productos juntos a precio especial</option>
+    </select>
+    <div id="prBoxUno">
+      <select id="prProd1" class="inp"></select>
+      <div class="row2">
+        <input id="prTag1" class="inp" placeholder="Etiqueta (ej: 2x1 o 20% OFF)">
+        <input id="prPrc1" class="inp" type="number" step="any" placeholder="Precio promo ($)">
+      </div>
+    </div>
+    <div id="prBoxCombo" style="display:none">
+      <select id="prCmbA" class="inp"></select>
+      <select id="prCmbB" class="inp"></select>
+      <div class="row2">
+        <input id="prCmbNom" class="inp" placeholder="Nombre combo (ej: Merienda)">
+        <input id="prCmbPrc" class="inp" type="number" step="any" placeholder="Precio combo ($)">
+      </div>
+      <input id="prCmbStk" class="inp" type="number" placeholder="Cantidad de combos disponibles">
+    </div>
+    <button class="bpri" onclick="crearPromo()">🔥 Publicar Promoción</button>
+  </div>
+  <div class="box">
+    <h4 style="color:var(--azu);margin-bottom:8px">📋 Promociones Activas en Tienda</h4>
+    <div id="listaPromosAdmin"></div>
+  </div>
+</div>
 
      <div id="pFiados" class="apanel">
   <div class="box">
@@ -764,7 +795,8 @@ document.getElementById("kGan").textContent="$"+(totHoy-costHoy).toLocaleString(
 
 renderFiadosYPremios();
 renderGastosComprasProvs();
-  
+ renderPromosAdmin();
+ 
 }
   let carpetaAbierta=null;
 function togCarpeta(id){carpetaAbierta=(carpetaAbierta===id?null:id);renderFiadosYPremios();}
@@ -946,6 +978,53 @@ function renderGastosComprasProvs(){
       </div>`;
     }).join(""):"<small>No hay proveedores cargados.</small>";
   }
+}
+function togTipoPromo(){
+  const esCmb=document.getElementById("prTipo").value==="combo";
+  document.getElementById("prBoxUno").style.display=esCmb?"none":"block";
+  document.getElementById("prBoxCombo").style.display=esCmb?"block":"none";
+}
+function crearPromo(){
+  const tipo=document.getElementById("prTipo").value;
+  if(tipo==="uno"){
+    const id=Number(document.getElementById("prProd1").value);
+    const tag=document.getElementById("prTag1").value.trim()||"OFERTA";
+    const prc=Number(document.getElementById("prPrc1").value);
+    const p=prods.find(x=>x.id===id);
+    if(!p)return alert("Elegí un producto con stock.");
+    if(!prc||prc<=0)return alert("Ingresá el precio de la promoción.");
+    p.promo=tag;p.prc=prc;
+    document.getElementById("prTag1").value="";document.getElementById("prPrc1").value="";
+  }else{
+    const idA=Number(document.getElementById("prCmbA").value);
+    const idB=Number(document.getElementById("prCmbB").value);
+    const pA=prods.find(x=>x.id===idA),pB=prods.find(x=>x.id===idB);
+    const nom=document.getElementById("prCmbNom").value.trim()||(pA&&pB?`Combo ${pA.nom} + ${pB.nom}`:"Combo Promo");
+    const prc=Number(document.getElementById("prCmbPrc").value);
+    const stk=Number(document.getElementById("prCmbStk").value)||Math.min(pA?pA.stk:0,pB?pB.stk:0);
+    if(!pA||!pB)return alert("Elegí los 2 productos del combo.");
+    if(!prc||prc<=0)return alert("Ingresá el precio del combo.");
+    prods.unshift({id:Date.now(),nom,cat:"Promociones",prc,stk,promo:"COMBO",des:`Incluye: ${pA.nom} + ${pB.nom}`});
+    document.getElementById("prCmbNom").value="";document.getElementById("prCmbPrc").value="";document.getElementById("prCmbStk").value="";
+  }
+  saveAll();drawTienda();renderAdminAll();
+}
+function quitarPromo(id){
+  const p=prods.find(x=>x.id===id);if(!p)return;
+  if(p.cat==="Promociones"){if(confirm("¿Eliminar este combo de promociones?"))prods=prods.filter(x=>x.id!==id);}
+  else{p.promo="";}
+  saveAll();drawTienda();renderAdminAll();
+}
+function renderPromosAdmin(){
+  const disp=prods.filter(p=>p.stk>0&&p.cat!=="Promociones");
+  const opts='<option value="">Elegir producto con stock...</option>'+disp.map(p=>`<option value="${p.id}">${p.nom} ($${p.prc} · Stk: ${p.stk})</option>`).join("");
+  ["prProd1","prCmbA","prCmbB"].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=opts;});
+  const box=document.getElementById("listaPromosAdmin");if(!box)return;
+  const activas=prods.filter(p=>p.cat==="Promociones"||Boolean((p.promo||"").trim()));
+  box.innerHTML=activas.length?activas.map(p=>`<div class="item-row">
+    <div><b>${p.nom}</b> <span style="background:var(--dor);color:var(--azu);font-size:.7rem;font-weight:800;padding:1px 6px;border-radius:5px">${p.promo||"PROMO"}</span><br><small>$${Number(p.prc).toLocaleString("es-AR")} · Stock: ${p.stk}</small></div>
+    <button class="sbtn" style="background:#fee2e2;color:var(--roj)" onclick="quitarPromo(${p.id})">Quitar</button>
+  </div>`).join(""):"<small>No hay promociones activas.</small>";
 }
 
   let scanStream=null,scanTimer=null,scanModo="";
