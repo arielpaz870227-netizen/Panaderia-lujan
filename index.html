@@ -738,14 +738,31 @@ function edProd(id){
 }
                                                                                                                                                 function delProd(id){if(confirm("¿Eliminar producto?")){prods=prods.filter(x=>x.id!==id);saveAll();drawTienda();renderAdminAll();}}
 function agregarCliente(){const nom=document.getElementById("cliNom").value.trim();if(!nom)return;clientes.unshift({id:Date.now(),nom,tel:document.getElementById("cliTel").value.trim(),deuda:0,puntos:0});document.getElementById("cliNom").value="";document.getElementById("cliTel").value="";saveAll();renderAdminAll();}
-function abonarDeuda(id){
+  function abonarDeuda(id){
   const cl=clientes.find(x=>x.id===id);if(!cl)return;
   const ab=Number(prompt(`Deuda total de ${cl.nom}: $${(cl.deuda||0).toLocaleString("es-AR")}\n¿Cuánto paga ahora?`));
   if(!ab||ab<=0)return;
+  const esTr=confirm("¿Paga con TRANSFERENCIA?\n\n• Tocá ACEPTAR si paga por Transferencia\n• Tocá CANCELAR si paga en Efectivo");
+  const metPago=esTr?"Transferencia":"Efectivo";
+  const ahora=new Date(),fecha=ahora.toLocaleDateString("es-AR"),hora=ahora.toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit"});
   cl.deuda=Math.max(0,(cl.deuda||0)-ab);
   if(!cl.movs)cl.movs=[];
-  if(cl.deuda===0){cl.movs=[];alert(`✅ ¡Cuenta de ${cl.nom} saldada en $0!`);}
-  else{cl.movs.unshift({id:Date.now(),fecha:new Date().toLocaleDateString("es-AR"),hora:new Date().toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit"}),desc:`💵 Entrega / Pago parcial (-$${ab.toLocaleString("es-AR")})`,items:[],monto:-ab});}
+  if(cl.deuda===0){
+    cl.movs.forEach(m=>{if(m.monto>0)m.pagado=true;});
+    cl.movs.unshift({id:Date.now(),fecha,hora,desc:`✅ CUENTA SALDADA ($${ab.toLocaleString("es-AR")} en ${metPago})`,items:[],monto:0,pagado:true});
+    alert(`✅ ¡Cuenta de ${cl.nom} saldada! Se registró como venta en ${metPago}.`);
+  }else{
+    cl.movs.unshift({id:Date.now(),fecha,hora,desc:`💵 Entrega parcial (-$${ab.toLocaleString("es-AR")} en ${metPago})`,items:[],monto:-ab});
+  }
+  caja.ventas.unshift({id:Date.now()+1,desc:`Cobro Fiado: ${cl.nom}`,items:[],monto:ab,costo:0,canal:"Cobro Fiado",met:metPago,cliente:cl.nom,fecha,hora,ts:Date.now()});
+  let rest=ab;
+  for(let i=caja.ventas.length-1;i>=0&&rest>0;i--){
+    const v=caja.ventas[i];
+    if(v.met==="Fiado"&&v.cliente===cl.nom&&v.monto>0){
+      if(v.monto<=rest){rest-=v.monto;caja.ventas.splice(i,1);}
+      else{v.monto-=rest;rest=0;}
+    }
+  }
   saveAll();renderAdminAll();
 }
 
@@ -823,7 +840,9 @@ function renderFiadosYPremios(){
         <div style="text-align:center;border-bottom:1px dashed #94a3b8;padding-bottom:4px;margin-bottom:6px"><b>📂 DETALLE DE CUENTA: ${c.nom.toUpperCase()}</b></div>
         ${movs.length?movs.map(m=>{
           const itemsTxt=m.items&&m.items.length?m.items.map(i=>`<div>  - ${i.qty}x ${i.nom} ($${(i.prc*i.qty).toLocaleString("es-AR")})</div>`).join(""):`<div>  ${m.desc}</div>`;
-          return `<div style="border-bottom:1px dotted #cbd5e1;padding:4px 0"><div style="display:flex;justify-content:space-between"><b>📅 ${m.fecha} ${m.hora}</b><b>$${Number(m.monto).toLocaleString("es-AR")}</b></div>${itemsTxt}</div>`;
+          return `<div style="border-bottom:1px dotted #cbd5e1;padding:4px 0;${m.pagado?"opacity:.65":""}"><div style="display:flex;justify-content:space-between"><b>📅 ${m.fecha} ${m.hora} ${m.pagado?"✅ PAGADO":""}</b><b>$${Number(m.monto).toLocaleString("es-AR")}</b></div>${itemsTxt}</div>`;
+
+          
         }).join(""):"<div style='color:var(--mut)'>Sin movimientos pendientes.</div>"}
         <div style="display:flex;justify-content:space-between;font-size:.9rem;margin-top:6px;padding-top:6px;border-top:1px dashed #64748b"><b>TOTAL A PAGAR:</b><b style="color:${deuda>0?"var(--roj)":"var(--ver)"}">$${deuda.toLocaleString("es-AR")}</b></div>
         ${deuda>0?`<div style="display:flex;gap:6px;margin-top:8px"><button class="bwsp" style="flex:1;padding:6px;font-size:.78rem" onclick="wspFiado(${c.id})">📲 Enviar Resumen</button><button class="sbtn" style="flex:1;background:var(--ver);color:#fff;padding:6px" onclick="abonarDeuda(${c.id})">💵 Cobrar / Abonar</button></div>`:""}
