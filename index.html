@@ -199,6 +199,14 @@ header{background:var(--azu);color:#fff;padding:12px 14px;border-bottom:4px soli
             <div class="kpi"><small>7 Días (Sem.)</small><strong id="rSem">$0</strong></div>
             <div class="kpi"><small>30 Días (Mes)</small><strong id="rMes">$0</strong></div>
           </div>
+                    <div class="kpi-grid" style="grid-template-columns:1fr 1fr;gap:6px">
+            <div class="kpi" style="padding:8px 6px"><small>🥓 Fiambre (Vtas - Comp)</small><strong id="rFiam" style="font-size:.98rem">$0</strong><div id="rFiamFi" style="font-size:.7rem;color:var(--roj);font-weight:700"></div></div>
+            <div class="kpi" style="padding:8px 6px"><small>🥖 Panadería (Vtas - Comp)</small><strong id="rPan" style="font-size:.98rem">$0</strong><div id="rPanFi" style="font-size:.7rem;color:var(--roj);font-weight:700"></div></div>
+            <div class="kpi" style="padding:8px 6px"><small>🛒 Otras Vtas (Vtas - Comp)</small><strong id="rOtros" style="font-size:.98rem">$0</strong><div id="rOtrosFi" style="font-size:.7rem;color:var(--roj);font-weight:700"></div></div>
+            <div class="kpi" style="padding:8px 6px;border-color:#86efac;background:#f0fdf4"><small style="color:var(--ver)">📈 Ganancia Acum. (- Gastos)</small><strong id="rGanNeta" style="font-size:.98rem;color:var(--ver)">$0</strong></div>
+          </div>
+          <div class="kpi" style="padding:7px;border-color:#fca5a5;background:#fef2f2;margin-bottom:10px"><small style="color:var(--roj)">📉 Pérdidas / Vencimientos / Sobrantes</small><strong id="rPerd" style="font-size:.95rem;color:var(--roj)">$0</strong></div>
+
           <h4 style="font-size:.88rem;margin:8px 0;color:var(--azu)">Historial de Cierres de Caja</h4>
           <div id="listaCierres"></div>
         </div>
@@ -302,17 +310,22 @@ header{background:var(--azu);color:#fff;padding:12px 14px;border-bottom:4px soli
  <div id="pGastos" class="apanel">
   <div class="box">
     <h3 style="color:var(--azu);margin-bottom:8px">💸 Registrar Gasto Operativo</h3>
-    <div class="row2">
-      <select id="gCat" class="inp">
-        <option value="Bolsas / Descartables">🛍️ Bolsas / Descartables</option>
-        <option value="Luz / Agua / Gas">💡 Luz / Agua / Gas</option>
-        <option value="Alquiler / Impuestos">🏠 Alquiler / Impuestos</option>
-        <option value="Limpieza / Mantenimiento">🧹 Limpieza / Mantenimiento</option>
-        <option value="Otros Gastos">📌 Otros Gastos</option>
-      </select>
+        <div class="row2">
+      <input id="gCat" class="inp" list="gSugerencias" placeholder="Nombre del gasto (ej: Bolsas, Comida, Pañales, Leche...)">
       <input id="gMonto" class="inp" type="number" step="any" placeholder="Monto ($)">
     </div>
-    <input id="gDesc" class="inp" placeholder="Detalle (ej: Rollo bolsas camiseta, boleta EDET...)">
+    <datalist id="gSugerencias">
+      <option value="Bolsas">
+      <option value="Comida">
+      <option value="Bebé / Pañales">
+      <option value="Leche">
+      <option value="Luz / Agua / Gas">
+      <option value="Limpieza">
+    </datalist>
+    <input id="gDesc" class="inp" placeholder="Nota o detalle opcional (ej: marca, cantidad...)">
+
+
+        
     <label style="display:flex;align-items:center;gap:6px;font-size:.82rem;color:var(--azu);font-weight:700;margin-bottom:8px">
       <input id="gDeCaja" type="checkbox" checked> Descontar este gasto del efectivo de la caja abierta
     </label>
@@ -345,6 +358,12 @@ header{background:var(--azu);color:#fff;padding:12px 14px;border-bottom:4px soli
       <input id="cDesc" class="inp" placeholder="Detalle boleta / mercadería">
       <input id="cMonto" class="inp" type="number" step="any" placeholder="Total compra ($)">
     </div>
+        <select id="cRubro" class="inp">
+      <option value="Otros">🛒 Rubro: Otras Categorías (Almacén / Bebidas / etc.)</option>
+      <option value="Fiambre">🥓 Rubro: Fiambre</option>
+      <option value="Panadería">🥖 Rubro: Panadería</option>
+    </select>
+
     <button class="bpri" onclick="registrarCompra()">✅ Registrar Compra</button>
   </div>
   <div class="box">
@@ -735,7 +754,11 @@ function cerrarCaja(){
   const ef=caja.ventas.filter(v=>v.met==="Efectivo").reduce((a,v)=>a+v.monto,0);
   const tr=caja.ventas.filter(v=>v.met==="Transferencia"||v.met==="Transferencia / QR").reduce((a,v)=>a+v.monto,0);
   const fi=caja.ventas.filter(v=>v.met==="Fiado"||v.met==="Fiado (Cuenta)").reduce((a,v)=>a+v.monto,0);
-  cierres.unshift({fecha:caja.fecha||new Date().toLocaleDateString("es-AR"),inicial:caja.inicial,ef,tr,fi,ventas:ef+tr+fi,totalEf:caja.inicial+ef,cant:caja.ventas.length,ts:Date.now()});
+  const fGan=(v)=>v.items&&v.items.length?v.items.reduce((s,it)=>s+((Number(it.prc)||0)-(Number(it.cost)||0))*(Number(it.qty)||0),0):(Number(v.monto)||0)*0.3;
+  const ganDia=caja.ventas.reduce((a,v)=>a+fGan(v),0);
+  const rubDia=calcRubrosCaja(caja.ventas);
+  cierres.unshift({fecha:caja.fecha||new Date().toLocaleDateString("es-AR"),inicial:caja.inicial,ef,tr,fi,ventas:ef+tr+fi,totalEf:caja.inicial+ef,cant:caja.ventas.length,gan:Math.round(ganDia),rubros:rubDia,ts:Date.now()});
+
   caja={abierta:false,inicial:0,ventas:[]};saveAll();renderAdminAll();alert("¡Caja cerrada!");
 }
 
@@ -869,6 +892,32 @@ document.getElementById("kGan").textContent="$"+(totHoy-costHoy).toLocaleString(
   document.getElementById("rSem").textContent="$"+(cierres.filter(x=>ahora-x.ts<=sem).reduce((a,x)=>a+x.ventas,0)+totHoy).toLocaleString("es-AR");
   document.getElementById("rMes").textContent="$"+(cierres.filter(x=>ahora-x.ts<=mes).reduce((a,x)=>a+x.ventas,0)+totHoy).toLocaleString("es-AR");
   document.getElementById("listaCierres").innerHTML=cierres.map(c=>`<div class="item-row"><div><b>${c.fecha}</b> (${c.cant} ventas)<br><small>Ef: $${(c.ef||0).toLocaleString("es-AR")} · Tr: $${(c.tr||0).toLocaleString("es-AR")} · Fi: $${(c.fi||0).toLocaleString("es-AR")}</small></div><b>$${c.ventas.toLocaleString("es-AR")}</b></div>`).join("")||"<small>Aún no hay cierres guardados.</small>";
+    const hoyR=calcRubrosCaja(caja.ventas);
+  let vFiam=hoyR.f,vPan=hoyR.p,vOtros=hoyR.o,fiFiam=hoyR.fFi,fiPan=hoyR.pFi,fiOtros=hoyR.oFi;
+  let ganAcum=(caja.ventas||[]).reduce((a,v)=>a+(v.items&&v.items.length?v.items.reduce((s,it)=>s+((Number(it.prc)||0)-(Number(it.cost)||0))*(Number(it.qty)||0),0):(Number(v.monto)||0)*0.3),0);
+  cierres.filter(x=>ahora-x.ts<=mes).forEach(c=>{
+    ganAcum+=Number(c.gan)||0;
+    if(c.rubros){vFiam+=c.rubros.f||0;vPan+=c.rubros.p||0;vOtros+=c.rubros.o||0;fiFiam+=c.rubros.fFi||0;fiPan+=c.rubros.pFi||0;fiOtros+=c.rubros.oFi||0;}
+    else vOtros+=Number(c.ventas)||0;
+  });
+  (typeof compras!=="undefined"?compras:[]).filter(c=>!c.ts||(ahora-c.ts<=mes)).forEach(c=>{
+    const m=Number(c.monto)||0,r=(c.rubro||"").toLowerCase(),d=(c.desc||"").toLowerCase();
+    if(r.includes("fiambre")||d.includes("fiambre"))vFiam-=m;
+    else if(r.includes("panader")||d.includes("pan")||d.includes("harina"))vPan-=m;
+    else vOtros-=m;
+  });
+  const totGasMes=(typeof gastos!=="undefined"?gastos:[]).filter(g=>!g.ts||(ahora-g.ts<=mes)).reduce((a,g)=>a+(Number(g.monto)||0),0);
+  ganAcum-=totGasMes;
+  const totPerd=(typeof bajas!=="undefined"?bajas:[]).filter(b=>!b.ts||(ahora-b.ts<=mes)).reduce((a,b)=>a+(Number(b.perdida)||0),0);
+  document.getElementById("rFiam").textContent="$"+Math.round(vFiam).toLocaleString("es-AR");
+  document.getElementById("rPan").textContent="$"+Math.round(vPan).toLocaleString("es-AR");
+  document.getElementById("rOtros").textContent="$"+Math.round(vOtros).toLocaleString("es-AR");
+  document.getElementById("rFiamFi").textContent=fiFiam>0?`⏳ Fiado: $${Math.round(fiFiam).toLocaleString("es-AR")}`:"";
+  document.getElementById("rPanFi").textContent=fiPan>0?`⏳ Fiado: $${Math.round(fiPan).toLocaleString("es-AR")}`:"";
+  document.getElementById("rOtrosFi").textContent=fiOtros>0?`⏳ Fiado: $${Math.round(fiOtros).toLocaleString("es-AR")}`:"";
+  document.getElementById("rGanNeta").textContent="$"+Math.round(ganAcum).toLocaleString("es-AR");
+  document.getElementById("rPerd").textContent="$"+Math.round(totPerd).toLocaleString("es-AR");
+
 
 
 renderFiadosYPremios();
@@ -997,7 +1046,9 @@ function registrarCompra(){
   if(!desc)desc=(provObj?`Compra a ${provObj.nom}`:"Compra mercadería")+prodNom;
   else desc+=prodNom;
   const ahora=new Date(),fecha=ahora.toLocaleDateString("es-AR"),hora=ahora.toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit"});
-  compras.unshift({id:Date.now(),prov:provObj?provObj.nom:"General",desc,monto,pago,fecha,hora});
+    const rubro=document.getElementById("cRubro")?document.getElementById("cRubro").value:"Otros";
+  compras.unshift({id:Date.now(),ts:Date.now(),rubro,prov:provObj?provObj.nom:"General",desc,monto,pago,fecha,hora});
+
   if(provObj&&pago==="Fiado"){
     provObj.deuda=(provObj.deuda||0)+monto;
     if(!provObj.movs)provObj.movs=[];
@@ -1005,6 +1056,24 @@ function registrarCompra(){
   }
   document.getElementById("cDesc").value="";document.getElementById("cMonto").value="";document.getElementById("cProdQty").value="";
   saveAll();drawTienda();renderAdminAll();
+}
+function calcRubrosCaja(listaV){
+  let f=0,p=0,o=0,fFi=0,pFi=0,oFi=0;
+  (listaV||[]).forEach(v=>{
+    const esFi=v.met==="Fiado"||v.met==="Fiado (Cuenta)";
+    if(!v.items||!v.items.length){const m=Number(v.monto)||0;o+=m;if(esFi)oFi+=m;return;}
+    let sumI=0;
+    v.items.forEach(it=>{
+      const sub=Math.round((Number(it.prc)||0)*(Number(it.qty)||0));sumI+=sub;
+      const pr=prods.find(x=>x.id===it.id);
+      const cat=(pr?pr.cat:"").toLowerCase(),nom=(it.nom||"").toLowerCase();
+      if(cat.includes("fiambre")||nom.includes("fiambre")){f+=sub;if(esFi)fFi+=sub;}
+      else if(cat.includes("panader")||nom.includes("pan ")){p+=sub;if(esFi)pFi+=sub;}
+      else{o+=sub;if(esFi)oFi+=sub;}
+    });
+    if(Number(v.monto)>sumI){const diff=Number(v.monto)-sumI;o+=diff;if(esFi)oFi+=diff;}
+  });
+  return {f,p,o,fFi,pFi,oFi};
 }
 
 function renderGastosComprasProvs(){
