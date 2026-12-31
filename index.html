@@ -610,7 +610,8 @@ function drawBusqVenta(){
   const q=document.getElementById("vBusq").value.toLowerCase().trim(),res=document.getElementById("vResBusq");
   if(!q){res.innerHTML="";return;}
   const list=prods.filter(p=>p.stk>0&&(p.nom.toLowerCase().includes(q)||(p.cod||"").toLowerCase().includes(q)));
-  res.innerHTML=list.slice(0,6).map(p=>`<div class="item-row" style="padding:5px 0"><span><b>${p.nom}</b> ($${p.prc}) <small>Stk:${p.stk}</small></span><button class="sbtn" style="background:var(--cel2);color:#fff" onclick="addVentaItem(${p.id})">+ Sumar</button></div>`).join("")||"<small>Sin stock.</small>";
+    res.innerHTML=list.slice(0,6).map(p=>`<div class="item-row" style="padding:5px 0"><span><b>${p.nom}</b> ($${p.prc}) <small>Stk:${p.stk}</small></span><div style="display:flex;gap:4px"><button class="sbtn" style="background:var(--dor);color:var(--azu)" onclick="addVentaPesos(${p.id})">⚖️ Por $</button><button class="sbtn" style="background:var(--cel2);color:#fff" onclick="addVentaItem(${p.id})">+ Sumar</button></div></div>`).join("")||"<small>Sin stock.</small>";
+
 }
 function addVentaItem(id){
   const p=prods.find(x=>x.id===id);if(!p||p.stk<=0)return;
