@@ -228,7 +228,8 @@ header{background:var(--azu);color:#fff;padding:12px 14px;border-bottom:4px soli
             </div>
             <div class="row2">
               <select id="pCat" class="inp"></select>
-              <input id="pStk" class="inp" type="number" required placeholder="Stock disponible (ej: 15)">
+                            <input id="pStk" class="inp" type="number" step="any" required placeholder="Stock disponible (ej: 15 o 5.5)">
+
             </div>
             <div class="row2">
               <input id="pCost" class="inp" type="number" step="any" placeholder="Precio de costo ($)">
@@ -610,27 +611,59 @@ function drawBusqVenta(){
   const q=document.getElementById("vBusq").value.toLowerCase().trim(),res=document.getElementById("vResBusq");
   if(!q){res.innerHTML="";return;}
   const list=prods.filter(p=>p.stk>0&&(p.nom.toLowerCase().includes(q)||(p.cod||"").toLowerCase().includes(q)));
-    res.innerHTML=list.slice(0,6).map(p=>`<div class="item-row" style="padding:5px 0"><span><b>${p.nom}</b> ($${p.prc}) <small>Stk:${p.stk}</small></span><div style="display:flex;gap:4px"><button class="sbtn" style="background:var(--dor);color:var(--azu)" onclick="addVentaPesos(${p.id})">⚖️ Por $</button><button class="sbtn" style="background:var(--cel2);color:#fff" onclick="addVentaItem(${p.id})">+ Sumar</button></div></div>`).join("")||"<small>Sin stock.</small>";
-
+      res.innerHTML=list.slice(0,6).map(p=>`<div class="item-row" style="padding:5px 0"><span><b>${p.nom}</b> ($${p.prc}) <small>Stk:${p.stk}</small></span><div style="display:flex;gap:4px"><button type="button" class="sbtn" style="background:var(--dor);color:var(--azu)" onclick="addVentaPeso(${p.id})">⚖️ $ / gr</button><button type="button" class="sbtn" style="background:var(--cel2);color:#fff" onclick="addVentaItem(${p.id})">+ Sumar</button></div></div>`).join("")||"<small>Sin stock.</small>";
+}
+function addVentaPeso(id){
+  const p=prods.find(x=>x.id===id);if(!p||p.stk<=0)return;
+  const val=prompt(`${p.nom} ($${p.prc}/kg | Stock: ${p.stk} kg)\n\n• Escribí el monto en PESOS (ej: 500)\n• O escribí gramos con "g" (ej: 250g)`);
+  if(!val)return;
+  const txt=val.trim().toLowerCase();
+  let qty=0;
+  if(txt.endsWith("kg")){
+    qty=parseFloat(txt);
+  }else if(txt.endsWith("g")){
+    qty=parseFloat(txt)/1000;
+  }else{
+    const pesos=parseFloat(txt);
+    if(pesos>0)qty=pesos/Number(p.prc);
+  }
+  qty=Number(qty.toFixed(3));
+  if(!qty||qty<=0)return alert("Monto o peso inválido.");
+  if(qty>p.stk)return alert(`Stock insuficiente (disponible: ${p.stk} kg).`);
+  const ex=vCarrito.find(x=>x.id===id&&x.esPeso);
+  if(ex){
+    if(ex.qty+qty>p.stk)return alert(`Supera el stock disponible (${p.stk} kg).`);
+    ex.qty=Number((ex.qty+qty).toFixed(3));
+  }else{
+    vCarrito.push({id:p.id,nom:p.nom,prc:Number(p.prc),cost:Number(p.cost)||0,qty,esPeso:true});
+  }
+  document.getElementById("vBusq").value="";document.getElementById("vResBusq").innerHTML="";upVentaItems();
 }
 function addVentaItem(id){
   const p=prods.find(x=>x.id===id);if(!p||p.stk<=0)return;
-  const ex=vCarrito.find(x=>x.id===id);
+  const ex=vCarrito.find(x=>x.id===id&&!x.esPeso);
   if(ex){if(ex.qty<p.stk)ex.qty++;}else vCarrito.push({id:p.id,nom:p.nom,prc:Number(p.prc),cost:Number(p.cost)||0,qty:1});
   document.getElementById("vBusq").value="";document.getElementById("vResBusq").innerHTML="";upVentaItems();
 }
-function chgVentaItem(id,d){
-  const i=vCarrito.findIndex(x=>x.id===id);if(i<0)return;
-  const p=prods.find(x=>x.id===id);vCarrito[i].qty+=d;
+function chgVentaItem(id,d,esPeso){
+  const i=vCarrito.findIndex(x=>x.id===id&&Boolean(x.esPeso)===Boolean(esPeso));if(i<0)return;
+  const p=prods.find(x=>x.id===id);
+  vCarrito[i].qty=Number((vCarrito[i].qty+d).toFixed(3));
   if(vCarrito[i].qty<=0)vCarrito.splice(i,1);else if(p&&vCarrito[i].qty>p.stk)vCarrito[i].qty=p.stk;
   upVentaItems();
 }
 function upVentaItems(){
   const box=document.getElementById("vItemsList");
-  if(!vCarrito.length){box.innerHTML="<small style='color:var(--mut)'>Ningún producto agregado.</small>";document.getElementById("vMonto").value="";return;}
-  box.innerHTML=vCarrito.map(x=>`<div class="item-row" style="padding:4px 0"><span>${x.qty}x ${x.nom} ($${(x.prc*x.qty).toLocaleString("es-AR")})</span><div><button class="sbtn" onclick="chgVentaItem(${x.id},-1)">−</button> <button class="sbtn" onclick="chgVentaItem(${x.id},1)">+</button></div></div>`).join("");
-  document.getElementById("vMonto").value=vCarrito.reduce((a,x)=>a+x.prc*x.qty,0);
+  if(!vCarrito.length){box.innerHTML="<small style='color:var(--mut)'>Sin productos cargados.</small>";document.getElementById("vMonto").value="";return;}
+  box.innerHTML=vCarrito.map(x=>{
+    const cantTxt=x.esPeso?`${Math.round(x.qty*1000)}g (${x.qty}kg)`:`${x.qty}x`;
+    const sub=Math.round(x.prc*x.qty);
+    const btns=x.esPeso?`<button type="button" class="sbtn" style="background:#fee2e2;color:var(--roj)" onclick="chgVentaItem(${x.id},-999,true)">✕</button>`:`<button type="button" class="sbtn" onclick="chgVentaItem(${x.id},-1,false)">-</button><button type="button" class="sbtn" onclick="chgVentaItem(${x.id},1,false)">+</button>`;
+    return `<div class="item-row" style="padding:4px 0"><span><b>${cantTxt}</b> ${x.nom} ($${sub.toLocaleString("es-AR")})</span><div>${btns}</div></div>`;
+  }).join("");
+  document.getElementById("vMonto").value=Math.round(vCarrito.reduce((a,x)=>a+x.prc*x.qty,0));
 }
+
 function abrirCaja(){caja={abierta:true,inicial:Number(document.getElementById("montoIniIn").value)||0,inicialTr:Number(document.getElementById("montoIniTrIn").value)||0,inicialFi:Number(document.getElementById("montoIniFiIn").value)||0,ventas:[],fecha:new Date().toLocaleDateString("es-AR")};saveAll();renderAdminAll();}
 
 function registrarVenta(){
