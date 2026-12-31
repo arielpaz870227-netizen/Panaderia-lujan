@@ -532,10 +532,13 @@ function copiarLink(){navigator.clipboard.writeText(window.location.href);alert(
     <div>${p.img?`<img class="cimg" src="${p.img}" alt="${p.nom}">`:""}<div class="tcat">${p.cat}</div><h3>${p.nom}</h3>${p.des?`<p>${p.des}</p>`:""}</div>
     <div><div class="prc">$${Number(p.prc).toLocaleString("es-AR")}</div>
     <div class="stk ${p.stk>0?"ok":"no"}">${p.stk>0?"Disponible: "+p.stk:"Sin stock"}</div>
-        <div style="display:flex;gap:5px"><button class="badd" ${p.stk<=0?"disabled":""} onclick="addCart(${p.id})">+ Agregar</button><button class="badd" style="background:var(--dor);color:var(--azu);width:auto;padding:8px 10px" ${p.stk<=0?"disabled":""} onclick="addCartPeso(${p.id})">⚖️ $ / gr</button></div>
+          <div style="display:flex;gap:4px"><button class="badd" ${p.stk<=0?"disabled":""} onclick="addCart(${p.id})">+ Agregar</button><button class="badd" style="background:var(--dor);color:var(--azu);padding:8px 6px" ${p.stk<=0?"disabled":""} onclick="addCartPeso(${p.id})">⚖️ $/gr</button></div>
+    </div>
   </div>`).join(""):'<div class="box" style="grid-column:1/-1;text-align:center">No hay promociones ni productos disponibles en esta sección.</div>';
-}
-function addCartPeso(id){
+    
+             
+              } 
+        function addCartPeso(id){
   const p=prods.find(x=>x.id===id);if(!p||p.stk<=0)return;
   const val=prompt(`${p.nom} ($${Number(p.prc).toLocaleString("es-AR")}/kg)\n\n• Escribí el monto en PESOS (ej: 1000)\n• O escribí gramos con "g" (ej: 500g)`);
   if(!val)return;
