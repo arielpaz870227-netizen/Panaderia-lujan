@@ -991,13 +991,14 @@ function renderFiadosYPremios(){
   }
 }
 
-drawTienda();loadCloud();
   
 
   let gastos=JSON.parse(localStorage.getItem("pl2_gastos"))||[];
 let compras=JSON.parse(localStorage.getItem("pl2_compras"))||[];
 let provs=JSON.parse(localStorage.getItem("pl2_provs"))||[];
 let provAbierto=null;
+
+  drawTienda();loadCloud();
 
 function agregarGasto(){
   const cat=document.getElementById("gCat").value;
