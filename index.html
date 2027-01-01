@@ -472,7 +472,8 @@ function drawQR(text){
 
 const SB_URL=["https:/","/hheczmtbigalyzdkpzcy.supabase.co/rest/v1/panaderia_datos"].join("");
 const SB_KEY="sb_publishable_Q8UboD5KuXew5ufmqCC68w_rCnOUn0f";
-const SB_HDR={"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY,"Content-Type":"application/json","Prefer":"resolution=merge-duplicates"};
+const SB_HDR={"apikey":SB_KEY,"Content-Type":"application/json","Prefer":"resolution=merge-duplicates"};
+
 
 async function syncCloud(dato){
   try{
