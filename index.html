@@ -477,6 +477,7 @@ const SB_HDR={"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY,"Content-Type":"a
 async function syncCloud(dato){
   try{
         await fetch(SB_URL+"?on_conflict=clave",{method:"POST",headers:SB_HDR,body:JSON.stringify({clave:"estado_general",valor:dato,actualizado:new Date().toISOString()})});
+}catch(e){}
 
 }
 
