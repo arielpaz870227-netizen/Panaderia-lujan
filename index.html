@@ -249,6 +249,10 @@ header{background:var(--azu);color:#fff;padding:12px 14px;border-bottom:4px soli
             </div>
             <label style="display:block;font-size:.8rem;font-weight:700;color:var(--azu);margin-bottom:4px">📷 Foto del producto (galería o cámara):</label>
             <input id="pImgFile" class="inp" type="file" accept="image/*" onchange="procesarFoto(this)">
+           <label style="display:flex;align-items:center;gap:8px;font-size:.85rem;font-weight:700;color:var(--azu);margin:10px 0;cursor:pointer">
+  <input type="checkbox" id="pPeso" style="width:18px;height:18px"> ⚖️ Se vende por peso (Kg / Gramos)
+</label>
+ 
             <button id="bSub" class="bpri" type="submit">Guardar Producto</button>
           </form>
 
@@ -551,7 +555,9 @@ function copiarLink(){navigator.clipboard.writeText(window.location.href);alert(
     <div>${p.img?`<img class="cimg" src="${p.img}" alt="${p.nom}">`:""}<div class="tcat">${p.cat}</div><h3>${p.nom}</h3>${p.des?`<p>${p.des}</p>`:""}</div>
     <div><div class="prc">$${Number(p.prc).toLocaleString("es-AR")}</div>
     <div class="stk ${p.stk>0?"ok":"no"}">${p.stk>0?"Disponible: "+p.stk:"Sin stock"}</div>
-          <div style="display:flex;gap:4px"><button class="badd" ${p.stk<=0?"disabled":""} onclick="addCart(${p.id})">+ Agregar</button><button class="badd" style="background:var(--dor);color:var(--azu);padding:8px 6px" ${p.stk<=0?"disabled":""} onclick="addCartPeso(${p.id})">⚖️ $/gr</button></div>
+       <div style="display:flex;gap:4px"><button class="badd" ${p.stk<=0?"disabled":""} onclick="addCart(${p.id})">+ Agregar</button>${p.peso?`<button class="badd" style="background:var(--dor);color:var(--azu);padding:8px 6px" ${p.stk<=0?"disabled":""} onclick="addCartPeso(${p.id})">⚖️ $/gr</button>`:""}</div>
+   
+          
     </div>
   </div>`).join(""):'<div class="box" style="grid-column:1/-1;text-align:center">No hay promociones ni productos disponibles en esta sección.</div>';
     
@@ -793,8 +799,11 @@ function guardarProd(e){
     prc:Number(document.getElementById("pPrc").value),
     promo:document.getElementById("pPromo").value.trim(),
     des:document.getElementById("pDes").value.trim(),
-    img:document.getElementById("pImg").value.trim()
-  };
+   img:document.getElementById("pImg").value.trim(),
+peso:document.getElementById("pPeso").checked
+};
+ 
+
   if(eid){const i=prods.findIndex(x=>x.id===Number(eid));if(i>-1)prods[i]=obj;}else prods.unshift(obj);
   e.target.reset();document.getElementById("eid").value="";document.getElementById("pImg").value="";document.getElementById("bSub").textContent="Guardar Producto";saveAll();drawTienda();renderAdminAll();
 }
@@ -803,7 +812,8 @@ function edProd(id){
   document.getElementById("eid").value=p.id;document.getElementById("pNom").value=p.nom;document.getElementById("pCod").value=p.cod||"";
   document.getElementById("pCat").value=p.cat;document.getElementById("pStk").value=p.stk;document.getElementById("pCost").value=p.cost||"";
   document.getElementById("pPrc").value=p.prc;document.getElementById("pPromo").value=p.promo||"";document.getElementById("pDes").value=p.des||"";
-  document.getElementById("pImg").value=p.img||"";document.getElementById("bSub").textContent="Actualizar Producto";
+  document.getElementById("pImg").value=p.img||"";document.getElementById("pPeso").checked=!!p.peso;document.getElementById("bSub").textContent="Actualizar Producto";
+
 }
 
   function bajaStock(id){
